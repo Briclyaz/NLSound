@@ -1,892 +1,715 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark scroll-smooth">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NLSound — Studio Grade Android Audio Engine</title>
-  <meta name="description" content="Системный модуль калибровки звукового железа для Magisk, KernelSU и APatch. Снятие DSP-лимитеров, саб-бас от 4 Гц и Direct PCM." />
-  
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎛️</text></svg>">
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            chassis: '#090a0f',
-            rack: '#11131a',
-            subtle: '#181b26',
-            wire: '#232838',
-            amber: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-              glow: 'rgba(245, 158, 11, 0.15)'
-            }
-          },
-          fontFamily: {
-            mono: ['JetBrains Mono', 'Menlo', 'monospace'],
-            sans: ['Space Grotesk', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --grid-line: rgba(255, 255, 255, 0.035);
-    }
-    body {
-      background-color: #090a0f;
-      color: #e2e8f0;
-      font-family: 'Space Grotesk', sans-serif;
-      background-image: 
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
-    
-    /* Scroll Reveal Engine Styles */
-    .reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      filter: blur(6px);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
-                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
-                  filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform, filter;
-    }
-    .reveal.active {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    .reveal-delay-4 { transition-delay: 0.4s; }
-
-    /* Industrial Chassis Card */
-    .studio-panel {
-      background: linear-gradient(180deg, #13151f 0%, #0d0e14 100%);
-      border: 1px solid #232838;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-    .studio-panel:hover {
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NLSound — Чистый и глубокий звук на Android</title>
+  <meta name="description" content="Открытый проект команды NLSound: снимаем заводские ограничения звука на Android. Проверенный модуль v4.5 уже сегодня и новое приложение v2.0 — в закрытой бете, выход совсем скоро.">
+  <meta name="theme-color" content="#F6F4EE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NLSound — Чистый и глубокий звук на Android">
+  <meta property="og:description" content="Возвращаем глубокий бас, плавную громкость и чистый звук в наушниках без лишних системных ограничений.">
+  <meta property="og:url" content="https://briclyaz.github.io/NLSound/">
+  <link rel="canonical" href="https://briclyaz.github.io/NLSound/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body class="selection:bg-amber-500 selection:text-black">
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip_content">Перейти к содержимому</a>
 
-  <!-- ================= TOP TECHNICAL STRIP ================= -->
-  <header class="fixed top-0 left-0 w-full z-50 bg-[#090a0f]/90 backdrop-blur-md border-b border-wire">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      
-      <!-- Brand & Status -->
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-8 h-8 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-mono font-bold text-amber-400 text-sm group-hover:border-amber-400 transition">
-          NL
-        </div>
-        <div class="flex items-baseline gap-2">
-          <span class="font-bold tracking-tight text-white font-mono text-base">NLSOUND</span>
-          <span class="text-[10px] font-mono text-amber-500/80 uppercase tracking-widest hidden sm:inline">[DSP_ENGINE_v4.0]</span>
-        </div>
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scrollProgress"></div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand-link" href="#top" aria-label="NLSound">
+        <svg width="36" height="36" viewBox="0 0 108 108" aria-hidden="true">
+          <rect width="108" height="108" rx="24" fill="#141416"/>
+          <path fill="#F4F3EF" d="M28,33 H35.5 L47.5,57.5 V33 H54.5 V75 H47 L35,50.5 V75 H28 Z"/>
+          <path fill="#F4F3EF" d="M61,33 H68.5 V67.5 H80.5 V75 H61 Z"/>
+          <circle cx="75.5" cy="38.5" r="5.5" fill="#FF6B35"/>
+        </svg>
+        <span class="brand-word">NLSound</span>
       </a>
 
-      <!-- Menu links -->
-      <nav class="hidden md:flex items-center gap-8 font-mono text-xs text-slate-400 uppercase tracking-wider">
-        <a href="#benchmark" class="hover:text-amber-400 transition" data-i18n="nav_spec">/ АЧХ & Лимитеры</a>
-        <a href="#pipeline" class="hover:text-amber-400 transition" data-i18n="nav_pipeline">/ Тракт ALSA</a>
-        <a href="#interactive" class="hover:text-amber-400 transition" data-i18n="nav_installer">/ Пульт калибровки</a>
-        <a href="#models" class="hover:text-amber-400 transition" data-i18n="nav_models">/ База чипов</a>
+      <nav class="site-nav" aria-label="Навигация по странице">
+        <a href="#sound" data-i18n="nav_sound">Что меняется</a>
+        <a href="#evolution" data-i18n="nav_evolution">Модуль и приложение</a>
+        <a href="#inside" data-i18n="nav_inside">Как устроено</a>
+        <a href="#team" data-i18n="nav_team">О команде</a>
+        <a href="#faq" data-i18n="nav_faq">Вопросы</a>
       </nav>
 
-      <!-- Action buttons -->
-      <div class="flex items-center gap-3">
-        <!-- Language Switcher -->
-        <button id="langToggle" class="px-2.5 py-1 rounded bg-rack border border-wire text-slate-300 hover:text-white font-mono text-xs flex items-center gap-1.5 transition">
-          <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-500"></i>
-          <span id="langText">RU</span>
+      <div class="header-controls">
+        <div class="lang-switch" role="group" aria-label="Язык сайта">
+          <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <a class="btn btn-ink btn-compact header-cta-desktop" href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer">
+          <span class="btn-inner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+            <span data-i18n="nav_tg">Telegram</span>
+          </span>
+        </a>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Открыть меню">
+          <svg class="menu-icon-bars" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <svg class="menu-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
         </button>
+      </div>
+    </div>
 
-        <a href="https://github.com/Briclyaz/NLSound_module_QCom" target="_blank" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded bg-rack hover:bg-subtle border border-wire text-xs font-mono text-slate-300 transition">
-          <i data-lucide="git-branch" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span>GitHub</span>
-        </a>
-
-        <a href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" class="px-4 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-mono font-bold text-xs flex items-center gap-1.5 transition shadow-sm shadow-amber-500/30">
-          <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
-          <span data-i18n="nav_get">СКАЧАТЬ</span>
-        </a>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer__inner">
+        <a href="#sound" data-i18n="nav_sound">Что меняется</a>
+        <a href="#evolution" data-i18n="nav_evolution">Модуль и приложение</a>
+        <a href="#inside" data-i18n="nav_inside">Как устроено</a>
+        <a href="#team" data-i18n="nav_team">О команде</a>
+        <a href="#faq" data-i18n="nav_faq">Вопросы</a>
+        <div class="mobile-drawer__ctas">
+          <a class="btn btn-primary" href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="btn-inner" data-i18n="cta_mod">Скачать модуль v4.5</span>
+          </a>
+          <a class="btn btn-outline" href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer">
+            <span class="btn-inner" data-i18n="cta_tg">Следить за релизом в Telegram</span>
+          </a>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- ================= HERO WITH OSCILLOSCOPE ================= -->
-  <section class="relative pt-32 pb-20 overflow-hidden border-b border-wire">
-    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-      
-      <!-- Left info column -->
-      <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded bg-amber-500/10 border border-amber-500/25 mb-6 text-amber-400 font-mono text-xs tracking-wider uppercase">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-          <span data-i18n="hero_status">Аппаратное переопределение DSP &bull; Android 9—15</span>
-        </div>
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>
+            <span data-i18n="hero_h1_a">Раскройте </span><span class="hero-accent" data-i18n="hero_h1_b">настоящий звук</span><span data-i18n="hero_h1_c"> вашего Android</span>
+          </h1>
+          <p class="lead" data-i18n="hero_lead">
+            По умолчанию телефоны приглушают глубокий бас, сжимают громкую музыку и оставляют всего 15 резких щелчков громкости. NLSound аккуратно убирает эти ограничения — без лишних фильтров и рекламы.
+          </p>
 
-        <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-white mb-6 uppercase leading-tight font-sans">
-          <span data-i18n="hero_h1">Бескомпромиссная</span><br/>
-          <span class="text-amber-400" data-i18n="hero_h2">чистота звука</span>
-        </h1>
-
-        <p class="text-slate-400 text-base sm:text-lg mb-8 max-w-xl font-normal leading-relaxed" data-i18n="hero_desc">
-          Прямое управление регистрами SmartPA-усилителей, аппаратный спуск фильтра HPF до 4 Гц, прямое вещание Direct PCM и ликвидация динамического сжатия (DRC).
-        </p>
-
-        <!-- Project Status & Ethics Bar -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 p-3 rounded-lg bg-rack border border-wire max-w-lg mb-8 font-mono">
-          <div class="flex flex-col justify-center">
-            <div class="text-[9px] sm:text-[10px] uppercase text-slate-500 tracking-wider flex items-center gap-1">
-              <i data-lucide="gift" class="w-3 h-3 text-amber-400"></i>
-              <span data-i18n="badge_cost_lbl">СТОИМОСТЬ</span>
-            </div>
-            <div class="text-xs sm:text-sm md:text-base font-bold text-amber-400 mt-1 truncate" data-i18n="badge_cost_val">Бесплатно</div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" rel="noopener noreferrer">
+              <span class="btn-inner">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="cta_mod">Скачать модуль v4.5</span>
+              </span>
+            </a>
+            <a class="btn btn-outline" href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer">
+              <span class="btn-inner">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+                <span data-i18n="cta_tg">Следить за релизом в Telegram</span>
+              </span>
+            </a>
           </div>
-        
-          <div class="border-l border-wire pl-2 sm:pl-3 flex flex-col justify-center">
-            <div class="text-[9px] sm:text-[10px] uppercase text-slate-500 tracking-wider flex items-center gap-1">
-              <i data-lucide="code-2" class="w-3 h-3 text-emerald-400"></i>
-              <span data-i18n="badge_os_lbl">ЛИЦЕНЗИЯ</span>
-            </div>
-            <div class="text-xs sm:text-sm md:text-base font-bold text-white mt-1 truncate" data-i18n="badge_os_val">Open Source</div>
-          </div>
-        
-          <div class="border-l border-wire pl-2 sm:pl-3 flex flex-col justify-center">
-            <div class="text-[9px] sm:text-[10px] uppercase text-slate-500 tracking-wider flex items-center gap-1">
-              <i data-lucide="shield-check" class="w-3 h-3 text-cyan-400"></i>
-              <span data-i18n="badge_com_lbl">СТАТУС</span>
-            </div>
-            <div class="text-xs sm:text-sm md:text-base font-bold text-white mt-1 truncate" data-i18n="badge_com_val">Некоммерческий</div>
+
+          <div class="hero-trust">
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="trust_free">Бесплатно и с открытым кодом</span>
+            </span>
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="trust_root">Нужны права Root (Magisk, KernelSU или APatch)</span>
+            </span>
           </div>
         </div>
 
-        <!-- Download & Links -->
-        <div class="flex flex-wrap items-center gap-4">
-          <a href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" class="px-6 py-3.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-mono font-bold text-xs uppercase flex items-center gap-2 transition tracking-wider">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span data-i18n="btn_hero_download">Скачать архив ZIP</span>
-          </a>
-          <a href="https://t.me/nlsound_support" target="_blank" class="px-5 py-3.5 rounded bg-rack hover:bg-subtle border border-wire text-slate-300 font-mono text-xs uppercase flex items-center gap-2 transition tracking-wider">
-            <i data-lucide="message-square" class="w-4 h-4 text-amber-500"></i>
-            <span data-i18n="btn_hero_tg">Чат сообщества</span>
-          </a>
-        </div>
+        <figure class="editorial-art hero-art" data-parallax="18">
+          <img src="./img/hero-sound.webp" width="783" height="597" fetchpriority="high" alt="Смартфон Android и проводные наушники с мягкими звуковыми волнами">
+        </figure>
       </div>
+    </section>
 
-      <!-- Right Column: Studio Oscilloscope & Spectrum Display -->
-      <div class="lg:col-span-5">
-        <div class="studio-panel rounded-xl p-4 border border-wire relative">
-          <!-- Scope header -->
-          <div class="flex items-center justify-between pb-3 border-b border-wire mb-3 font-mono text-[11px] text-slate-400">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span class="text-slate-300 uppercase">CH-1: ALSA_DAC_OUT</span>
-            </div>
-            <span class="text-amber-500 font-bold">BIT-PERFECT</span>
-          </div>
-
-          <!-- Canvas Scope -->
-          <div class="relative h-60 w-full bg-[#050608] rounded border border-wire/60 overflow-hidden">
-            <canvas id="scopeCanvas" class="w-full h-full block"></canvas>
-            <div class="absolute bottom-2 left-3 font-mono text-[10px] text-slate-500 pointer-events-none">
-              4Hz ─── 20Hz ────── 1kHz ──────────── 20kHz
-            </div>
-            <div class="absolute top-2 right-3 font-mono text-[10px] text-amber-500/80 pointer-events-none">
-              DRC: BYPASSED [0 dB]
-            </div>
-          </div>
-
-          <!-- Scope parameters footer -->
-          <div class="grid grid-cols-4 gap-2 pt-3 mt-3 border-t border-wire font-mono text-[10px] text-center text-slate-400">
-            <div>GAIN: <span class="text-white">+0dB</span></div>
-            <div>THD: <span class="text-emerald-400">0.0002%</span></div>
-            <div>MOD: <span class="text-amber-400">CLASS-H</span></div>
-            <div>STATUS: <span class="text-white">ACTIVE</span></div>
-          </div>
+    <!-- ================= WHAT CHANGES FOR YOUR EARS ================= -->
+    <section class="section" id="sound">
+      <figure class="page-decor decor--cable-left" data-parallax="24" aria-hidden="true">
+        <img src="./img/decor-cable.webp" width="274" height="854" loading="lazy" alt="">
+      </figure>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <h2 data-i18n="snd_h2">Что именно меняется на слух</h2>
+          <p class="lead" data-i18n="snd_lead">
+            Производители настраивают звук слишком осторожно, чтобы не хрипели маленькие встроенные динамики. Из-за этого страдают и хорошие наушники. Потяните ползунок, чтобы увидеть разницу.
+          </p>
         </div>
-      </div>
 
-    </div>
-  </section>
-
-  <!-- ================= BENCHMARK / COMPARISON ================= -->
-  <section id="benchmark" class="py-24 border-b border-wire bg-[#07080c]">
-    <div class="max-w-6xl mx-auto px-6">
-      
-      <div class="reveal mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div class="font-mono text-xs text-amber-500 uppercase tracking-widest mb-1" data-i18n="bench_tag">// ТЕХНИЧЕСКИЙ АУДИТ</div>
-          <h2 class="text-3xl font-bold uppercase text-white font-sans" data-i18n="bench_title">Сравнение звукового тракта</h2>
-        </div>
-        <p class="text-slate-400 text-sm max-w-md font-normal" data-i18n="bench_desc">
-          Разница между принудительными ограничениями заводского Android и чистым аппаратным выводом NLSound.
-        </p>
-      </div>
-
-      <!-- Comparison Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- Stock Android (Negative) -->
-        <div class="reveal reveal-delay-1 p-6 rounded-xl bg-rack/60 border border-red-950/40 relative">
-          <div class="flex items-center justify-between pb-4 mb-4 border-b border-wire">
-            <span class="font-mono text-xs text-red-400 uppercase tracking-wider font-bold" data-i18n="stock_header">[ СТОКОВЫЙ ANDROID ]</span>
-            <span class="font-mono text-[11px] text-slate-500">OEM_CONSTRAINED</span>
+        <!-- Clean, unnested interactive sound feel strip -->
+        <div class="feel-panel" id="feelPanel" data-reveal style="--d: 60ms">
+          <div class="feel-top">
+            <div class="mode-pills" role="group" aria-label="Сравнение звучания">
+              <button type="button" class="mode-pill" data-feel="0" aria-pressed="false" data-i18n="feel_stock">Как с завода</button>
+              <button type="button" class="mode-pill" data-feel="100" aria-pressed="true" data-i18n="feel_nl">С NLSound</button>
+            </div>
+            <div class="feel-caption" aria-live="polite">
+              <span class="feel-dot" aria-hidden="true"></span>
+              <span id="feelCaptionText" data-i18n="feel_cap_nl">Полный бас, живые пики и плавная громкость</span>
+            </div>
           </div>
 
-          <ul class="space-y-4 font-mono text-xs text-slate-300">
-            <li class="flex items-start gap-3">
-              <span class="text-red-400 font-bold">&times;</span>
+          <div class="feel-stage">
+            <div class="feel-curve-wrap">
+              <svg viewBox="0 0 540 120" fill="none" role="img" aria-label="Сравнение глубины баса и ровности звука">
+                <line x1="0" y1="24" x2="540" y2="24" stroke="#E0DDD3" stroke-width="1"/>
+                <line x1="0" y1="60" x2="540" y2="60" stroke="#D1CCC0" stroke-width="1" stroke-dasharray="4 4"/>
+                <line x1="0" y1="96" x2="540" y2="96" stroke="#E0DDD3" stroke-width="1"/>
+                <!-- Factory rolled-off bass reference -->
+                <path d="M 0 106 C 36 106, 70 100, 108 74 C 144 54, 194 56, 270 58 C 360 60, 440 64, 540 68" stroke="#A39E93" stroke-width="2" stroke-dasharray="5 5"/>
+                <!-- Active morphed curve -->
+                <path id="liveArea" d="" fill="rgba(255, 107, 53, 0.11)"/>
+                <path id="liveCurve" d="" stroke="#141416" stroke-width="2.8" stroke-linecap="round"/>
+                <circle id="bassDot" cx="34" cy="36" r="6" fill="#FF6B35" stroke="#F6F4EE" stroke-width="2.5"/>
+              </svg>
+              <div class="feel-curve-axis">
+                <span data-i18n="ax_sub">Глубокий бас</span>
+                <span data-i18n="ax_mid">Голос и инструменты</span>
+                <span data-i18n="ax_high">Верхние детали</span>
+              </div>
+
+              <div class="axis-slider-box">
+                <div class="axis-slider-head">
+                  <label for="feelSlider" data-i18n="slider_lbl">Сравнить заводскую настройку и NLSound</label>
+                  <span id="sliderStateLabel" data-i18n="feel_nl">С NLSound</span>
+                </div>
+                <input class="axis-slider" id="feelSlider" type="range" min="0" max="100" value="100">
+                <div class="volume-notches" id="volumeNotches" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="feel-readouts">
+              <div class="feel-readout">
+                <strong id="readoutBass" data-i18n="r_bass_nl">Глубокий бас открыт</strong>
+                <span id="readoutBassSub" data-i18n="r_bass_nl_s">Нижние частоты не обрезаются — наушники звучат плотнее и объёмнее.</span>
+              </div>
+              <div class="feel-readout">
+                <strong id="readoutVol" data-i18n="r_vol_nl">50 или 100 плавных шагов</strong>
+                <span id="readoutVolSub" data-i18n="r_vol_nl_s">Легко подобрать комфортную громкость вечером и в дороге.</span>
+              </div>
+              <div class="feel-readout">
+                <strong id="readoutDyn" data-i18n="r_dyn_nl">Живой звук без сжатия</strong>
+                <span id="readoutDynSub" data-i18n="r_dyn_nl_s">Громкие места не превращаются в кашу, а на низком заряде звук не тухнет.</span>
+              </div>
+            </div>
+          </div>
+          <p class="feel-disclaimer" data-i18n="feel_disclaimer">График схематичный и намеренно утрирован для наглядности — реальное звучание зависит от ваших наушников и модели телефона.</p>
+        </div>
+
+        <div class="benefits-layout">
+          <ul class="benefit-list">
+            <li data-reveal style="--d: 0ms">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
               <div>
-                <strong class="text-white block font-sans" data-i18n="s1_t">Глухой саб-бас (срез от 25 Гц)</strong>
-                <span class="text-slate-500" data-i18n="s1_d">Заводской HPF-фильтр в микшере режет инфразвук, лишая наушники физического плотного удара.</span>
+                <h3 data-i18n="b1_t">Глубокий бас вместо пустого удара</h3>
+                <p data-i18n="b1_d">Android по умолчанию отсекает самые низкие частоты, чтобы беречь миниатюрные динамики. Мы снимаем этот срез — в хороших наушниках сразу появляется плотная основа.</p>
               </div>
             </li>
-            <li class="flex items-start gap-3">
-              <span class="text-red-400 font-bold">&times;</span>
+            <li data-reveal style="--d: 80ms">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
               <div>
-                <strong class="text-white block font-sans" data-i18n="s2_t">Динамическое сжатие (DRC & Softclip)</strong>
-                <span class="text-slate-500" data-i18n="s2_d">Пики треков программно сплющиваются, превращая насыщенную инструментальную музыку в кашу.</span>
+                <h3 data-i18n="b2_t">Плавная регулировка громкости</h3>
+                <p data-i18n="b2_d">Знакомо чувство, когда на одном делении слишком тихо, а на следующем уже громко? Вместо 15 резких щелчков можно выбрать 30, 50 или 100 плавных шагов.</p>
               </div>
             </li>
-            <li class="flex items-start gap-3">
-              <span class="text-red-400 font-bold">&times;</span>
+            <li data-reveal style="--d: 160ms">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>
               <div>
-                <strong class="text-white block font-sans" data-i18n="s3_t">Грубая 15-ступенчатая шкала громкости</strong>
-                <span class="text-slate-500" data-i18n="s3_d">Каждый шаг меняет громкость слишком резко: либо слишком тихо, либо уже оглушающе.</span>
+                <h3 data-i18n="b3_t">Без сжатия музыки и просадки на разряде</h3>
+                <p data-i18n="b3_d">Убираем встроенное выравнивание, которое сглаживает живые инструменты, и запрещаем системе приглушать динамики, когда остаётся меньше 20% заряда.</p>
               </div>
             </li>
-            <li class="flex items-start gap-3">
-              <span class="text-red-400 font-bold">&times;</span>
+            <li data-reveal style="--d: 240ms">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
               <div>
-                <strong class="text-white block font-sans" data-i18n="s4_t">Принудительный ресемплинг AudioFlinger</strong>
-                <span class="text-slate-500" data-i18n="s4_d">Все треки принудительно пересжимаются системным микшером с потерей исходной точности.</span>
+                <h3 data-i18n="b4_t">Больше запаса громкости по Bluetooth</h3>
+                <p data-i18n="b4_d">Беспроводные наушники перестают играть слишком тихо из-за ошибок синхронизации громкости, а сам звук передаётся с более высоким качеством.</p>
               </div>
             </li>
           </ul>
+          <figure class="editorial-art bluetooth-art" data-reveal="scale" style="--d: 120ms" data-parallax="12">
+            <img src="./img/story-bluetooth.webp" width="662" height="404" loading="lazy" alt="Беспроводные наушники рядом с открытым кейсом и чистыми звуковыми дугами">
+          </figure>
         </div>
-
-        <!-- NLSound Engine (Positive) -->
-        <div class="reveal reveal-delay-2 p-6 rounded-xl studio-panel border-amber-500/40 relative">
-          <div class="flex items-center justify-between pb-4 mb-4 border-b border-wire">
-            <span class="font-mono text-xs text-amber-400 uppercase tracking-wider font-bold" data-i18n="nl_header">[ NLSOUND ENGINE ]</span>
-            <span class="font-mono text-[11px] text-emerald-400">STUDIO_UNLOCKED</span>
-          </div>
-
-          <ul class="space-y-4 font-mono text-xs text-slate-300">
-            <li class="flex items-start gap-3">
-              <span class="text-amber-400 font-bold">&check;</span>
-              <div>
-                <strong class="text-white block font-sans" data-i18n="n1_t">Честный суб-бас с 4 Гц</strong>
-                <span class="text-slate-400" data-i18n="n1_d">Регистры HPF смещаются до 4 Гц, открывая глубочайший осязаемый суб-басовый фундамент.</span>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="text-amber-400 font-bold">&check;</span>
-              <div>
-                <strong class="text-white block font-sans" data-i18n="n2_t">Нулевая компрессия (Чистая динамика)</strong>
-                <span class="text-slate-400" data-i18n="n2_d">Отключение лимитеров и компрессоров (MBDRC, Softclip) даёт натуральную взрывную атаку.</span>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="text-amber-400 font-bold">&check;</span>
-              <div>
-                <strong class="text-white block font-sans" data-i18n="n3_t">Плавные 30, 50 или 100 делений громкости</strong>
-                <span class="text-slate-400" data-i18n="n3_d">Точнейший контроль уровня звучания под любую чувствительность наушников.</span>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="text-amber-400 font-bold">&check;</span>
-              <div>
-                <strong class="text-white block font-sans" data-i18n="n4_t">Прямой вывод Direct PCM</strong>
-                <span class="text-slate-400" data-i18n="n4_d">Аудиоплееры говорят с аппаратным ЦАП напрямую, минуя любые искажения микшера ОС.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ================= PIPELINE & KEY SPECS ================= -->
-  <section id="pipeline" class="py-24 border-b border-wire">
-    <div class="max-w-6xl mx-auto px-6">
-      
-      <div class="reveal text-center max-w-2xl mx-auto mb-16">
-        <div class="font-mono text-xs text-amber-500 uppercase tracking-widest mb-2" data-i18n="pipe_tag">// АРХИТЕКТУРА МОДУЛЯ</div>
-        <h2 class="text-3xl font-bold uppercase text-white font-sans" data-i18n="pipe_title">Модификация на уровне ядра</h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <!-- Card 1 -->
-        <div class="reveal reveal-delay-1 studio-panel p-6 rounded-xl">
-          <div class="font-mono text-xs text-amber-400 mb-3 flex items-center justify-between">
-            <span>01 / HARDWARE_AMP</span>
-            <i data-lucide="cpu" class="w-4 h-4 text-slate-500"></i>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 font-sans" data-i18n="c1_h">Калибровка SmartPA & ЦАП</h3>
-          <p class="text-slate-400 text-xs leading-relaxed font-normal" data-i18n="c1_p">
-            Прямое переопределение регистров через кастомный бинарник tinymix_ext для чипов Cirrus Logic (CS35L41), TI TAS25xx, NXP TFA и Qualcomm WCD.
+    <!-- ================= EVOLUTION: MODULE v4.5 vs APP v2.0 ================= -->
+    <section class="section" id="evolution">
+      <figure class="page-decor decor--vinyl-right" data-parallax="22" aria-hidden="true">
+        <img src="./img/decor-vinyl.webp" width="608" height="577" loading="lazy" alt="">
+      </figure>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <h2 data-i18n="ev_h2">От проверенного модуля к новому приложению</h2>
+          <p class="lead" data-i18n="ev_lead">
+            Оба проекта делает одна команда. Классический модуль v4.5 стабильно работает уже сейчас, а новое приложение NLSound v2.0 делает всю настройку наглядной, умной и безопасной — сейчас оно в закрытом бета-тестировании и выйдет в свет совсем скоро.
           </p>
         </div>
 
-        <!-- Card 2 -->
-        <div class="reveal reveal-delay-2 studio-panel p-6 rounded-xl">
-          <div class="font-mono text-xs text-amber-400 mb-3 flex items-center justify-between">
-            <span>02 / BLUETOOTH_CORE</span>
-            <i data-lucide="bluetooth" class="w-4 h-4 text-slate-500"></i>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 font-sans" data-i18n="c2_h">SBC HD & Фикс Absolute Volume</h3>
-          <p class="text-slate-400 text-xs leading-relaxed font-normal" data-i18n="c2_p">
-            Разблокировка Dual Channel режима высокого битрейта для SBC, анлок aptX Adaptive 2.2 и ликвидация бага тихого звука в беспроводных наушниках.
+        <figure class="editorial-art evolution-art" data-reveal="scale" data-parallax="14">
+          <img src="./img/story-evolution.webp" width="934" height="452" loading="lazy" alt="Переход от ZIP-архива модуля к удобному приложению со слайдерами на экране смартфона">
+        </figure>
+
+        <div class="choice-grid">
+          <article class="choice-sheet" data-reveal style="--d: 0ms">
+            <div>
+              <div class="choice-sheet__head">
+                <h3 data-i18n="mod_title">Модуль NLSound v4.5</h3>
+                <span class="choice-status" data-i18n="badge_stable">Стабильный · работает сейчас</span>
+              </div>
+              <p style="margin-top:12px" data-i18n="mod_desc">
+                Лёгкий системный архив для Magisk, KernelSU и APatch. Ставится один раз с помощью кнопок громкости, не висит в фоне и подходит даже для Android 9–11.
+              </p>
+            </div>
+            <ul class="choice-points">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="mod_p1">Настройка шаг за шагом кнопками громкости и сохранение выбора при обновлении</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="mod_p2">Ноль фоновых приложений и расхода батареи</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="mod_p3">Работает на Android 9–15+ и дружит с другими аудиомодами</span>
+              </li>
+            </ul>
+            <div class="choice-actions">
+              <a class="btn btn-primary" href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner" data-i18n="cta_mod">Скачать модуль v4.5</span>
+              </a>
+              <a class="btn btn-outline" href="https://github.com/Briclyaz/NLSound_module_QCom" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner" data-i18n="cta_github">Открыть на GitHub</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="choice-sheet" data-reveal style="--d: 100ms">
+            <div>
+              <div class="choice-sheet__head">
+                <h3 data-i18n="app_title">Приложение NLSound v2.0</h3>
+                <span class="choice-status choice-status--beta" data-i18n="badge_beta">Закрытая бета · скоро релиз</span>
+              </div>
+              <p style="margin-top:12px" data-i18n="app_desc">
+                Полное перерождение модуля в обычное удобное приложение для Android 12+. Само проверяет возможности вашего телефона, не предлагает лишнего и позволяет откатить любые правки в одно нажатие. Выйдет в свет совсем скоро.
+              </p>
+            </div>
+            <ul class="choice-points">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="app_p1">Наглядный интерфейс: видно, что именно изменится, ещё до сохранения</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="app_p2">Удобная встроенная настройка Dolby Atmos (на базе DaxTune) без конфликтов</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="app_p3">Заводские копии файлов, возврат к стоку в 1 нажатие и защита после обновлений системы</span>
+              </li>
+            </ul>
+            <div class="choice-actions">
+              <a class="btn btn-ink" href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner" data-i18n="cta_tg">Следить за релизом в Telegram</span>
+              </a>
+              <a class="btn btn-outline" href="https://github.com/Briclyaz/NLSound-app" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner" data-i18n="cta_app_gh">Код приложения</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Simple 6-row human comparison -->
+        <div class="compare-head" id="compare-detail" data-reveal style="--d: 40ms">
+          <h3 data-i18n="cmp_sub_h">В чём разница между модулем и приложением</h3>
+          <p data-i18n="cmp_sub_p">Коротко сравнили стабильный модуль v4.5 и новое приложение v2.0 по шести главным пунктам.</p>
+        </div>
+
+        <div class="compare-wrap" data-reveal style="--d: 80ms">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_what">Что сравниваем</th>
+                <th data-i18n="th_mod">Модуль v4.5</th>
+                <th data-i18n="th_app">Приложение v2.0 (скоро)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="compare-dim" data-i18n="c1_k">Как настраивать</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c1_m">Через меню кнопками громкости при установке</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c1_a">В обычном наглядном приложении в любой момент</td>
+              </tr>
+              <tr>
+                <td class="compare-dim" data-i18n="c2_k">Подбор под телефон</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c2_m">По базе популярных моделей + универсальный режим</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c2_a">Само изучает телефон и скрывает то, что железо не поддерживает</td>
+              </tr>
+              <tr>
+                <td class="compare-dim" data-i18n="c3_k">Dolby Atmos</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c3_m">Базовая очистка профиля от «эффекта бочки»</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c3_a">Полноценная настройка эквалайзера, баса и объёма в реальном времени</td>
+              </tr>
+              <tr>
+                <td class="compare-dim" data-i18n="c4_k">Проверка результата</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c4_m">Текстовый отчёт по запросу</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c4_a">Наглядная проверка звука и подключённых наушников прямо на экране</td>
+              </tr>
+              <tr>
+                <td class="compare-dim" data-i18n="c5_k">Возврат назад</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c5_m">Отключить или удалить модуль в root-менеджере</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c5_a">История изменений, откат в одно нажатие и автоматическая страховка при сбое</td>
+              </tr>
+              <tr>
+                <td class="compare-dim" data-i18n="c6_k">Версия Android</td>
+                <td class="compare-mod" data-label="Модуль v4.5" data-i18n="c6_m">Android 9 – 15+</td>
+                <td class="compare-app" data-label="Приложение v2.0" data-i18n="c6_a">Android 12 и новее (64-бит)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW THE NEW APP WORKS (CLEAN, HUMAN, ZERO BENTO SLOP) ================= -->
+    <section class="section" id="inside">
+      <figure class="page-decor decor--dial-left" data-parallax="20" aria-hidden="true">
+        <img src="./img/decor-dial.webp" width="453" height="386" loading="lazy" alt="">
+      </figure>
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <h2 data-i18n="in_h2">Три главные идеи нового приложения</h2>
+          <p class="lead" data-i18n="in_lead">
+            Никаких запутанных экранов с десятками непонятных аббревиатур. Все сложные инженерные параметры прибраны на второй план, а на виду — только понятные и безопасные действия.
           </p>
         </div>
 
-        <!-- Card 3 -->
-        <div class="reveal reveal-delay-3 studio-panel p-6 rounded-xl">
-          <div class="font-mono text-xs text-amber-400 mb-3 flex items-center justify-between">
-            <span>03 / DOLBY_TUNING</span>
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500"></i>
+        <div class="walkthrough-tabs" role="tablist" aria-label="Возможности нового приложения" data-reveal style="--d: 60ms">
+          <button type="button" class="mode-pill" role="tab" data-walk="clean" aria-selected="true" aria-pressed="true" data-i18n="wt1">Рабочие настройки</button>
+          <button type="button" class="mode-pill" role="tab" data-walk="dolby" aria-selected="false" aria-pressed="false" data-i18n="wt2">Dolby Atmos</button>
+          <button type="button" class="mode-pill" role="tab" data-walk="safe" aria-selected="false" aria-pressed="false" data-i18n="wt3">Надёжный откат</button>
+        </div>
+
+        <!-- Tab 1: Clean switches -->
+        <div class="walk-panel is-active" id="walk-clean" role="tabpanel" data-reveal style="--d: 100ms">
+          <div class="walk-grid">
+            <div class="walk-copy">
+              <h3 data-i18n="w1_h">Без пустых переключателей</h3>
+              <p data-i18n="w1_p1">Многие моды для звука добавляют десятки кнопок «на всякий случай», половина из которых вообще ничего не делает на конкретном смартфоне.</p>
+              <p data-i18n="w1_p2">NLSound v2.0 сначала проверяет ваш телефон. Если настройка не поддерживается или уже включена производителем — вы сразу это увидите. Потенциально опасное усиление динамиков закрыто отдельным режимом для опытных пользователей.</p>
+            </div>
+            <div class="clean-switches" aria-label="Пример понятных переключателей приложения">
+              <div class="clean-switch-row">
+                <div>
+                  <b data-i18n="sw1_t">Глубокий бас в наушниках</b>
+                  <small data-i18n="sw1_d">Убирает заводской срез самых низких частот</small>
+                </div>
+                <button type="button" class="toggle-btn" role="switch" aria-checked="true" aria-label="Глубокий бас"></button>
+              </div>
+              <div class="clean-switch-row">
+                <div>
+                  <b data-i18n="sw2_t">Плавная громкость (50 шагов)</b>
+                  <small data-i18n="sw2_d">Точная регулировка вместо 15 резких щелчков</small>
+                </div>
+                <button type="button" class="toggle-btn" role="switch" aria-checked="true" aria-label="Плавная громкость"></button>
+              </div>
+              <div class="clean-switch-row">
+                <div>
+                  <b data-i18n="sw3_t">Свободная динамика без сжатия</b>
+                  <small data-i18n="sw3_d">Музыка не зажимается на громких моментах и при низком заряде</small>
+                </div>
+                <button type="button" class="toggle-btn" role="switch" aria-checked="true" aria-label="Свободная динамика"></button>
+              </div>
+              <div class="clean-switch-row">
+                <div>
+                  <b data-i18n="sw4_t">Микрофон телефона с внешним переходником USB</b>
+                  <small data-i18n="sw4_d">Чинит запись голоса, если подключены наушники без микрофона</small>
+                </div>
+                <button type="button" class="toggle-btn" role="switch" aria-checked="false" aria-label="Фикс микрофона USB"></button>
+              </div>
+            </div>
           </div>
-          <h3 class="text-lg font-bold text-white mb-2 font-sans" data-i18n="c3_h">Линеаризация Dolby Atmos</h3>
-          <p class="text-slate-400 text-xs leading-relaxed font-normal" data-i18n="c3_p">
-            Отключение агрессивного авто-левелера (volume leveler) и синтетического 3D-эхо. Звук остаётся естественным, сбалансированным и не проседает на басу.
+        </div>
+
+        <!-- Tab 2: Simple Dolby -->
+        <div class="walk-panel" id="walk-dolby" role="tabpanel">
+          <div class="walk-grid">
+            <div class="walk-copy">
+              <h3 data-i18n="w2_h">Dolby Atmos без конфликтов и «звука из бочки»</h3>
+              <p data-i18n="w2_p1">Раньше для тонкой настройки Dolby приходилось ставить отдельные сторонние модули, которые часто мешали друг другу и сбивались после обновлений.</p>
+              <p data-i18n="w2_p2">В новом приложении настройка Dolby Atmos (на базе открытого движка DaxTune от pohorg43) работает прямо внутри: можно подкрутить бас, голос или сцену на лету и сохранить любимые профили в файл.</p>
+            </div>
+            <div class="dolby-visual-col">
+              <figure class="editorial-art dolby-art">
+                <img src="./img/story-dolby.webp" width="856" height="752" loading="lazy" alt="Полноразмерные наушники в окружении спокойных дуг пространственного звучания">
+              </figure>
+              <div class="tone-box">
+                <svg viewBox="0 0 420 112" fill="none" role="img" aria-label="Наглядная кривая тонального баланса">
+                  <line x1="0" y1="56" x2="420" y2="56" stroke="#D1CCC0" stroke-dasharray="4 4"/>
+                  <path id="toneCurve" d="M 0 56 C 75 56, 145 56, 210 56 C 275 56, 345 56, 420 56" stroke="#141416" stroke-width="2.8" stroke-linecap="round"/>
+                  <circle id="toneDot1" cx="84" cy="56" r="5.5" fill="#FF6B35" stroke="#FCFBF8" stroke-width="2"/>
+                  <circle id="toneDot2" cx="310" cy="56" r="5.5" fill="#141416" stroke="#FCFBF8" stroke-width="2"/>
+                </svg>
+                <div class="tone-presets" role="group" aria-label="Характер звучания">
+                  <button type="button" class="mode-pill" data-tone="neutral" aria-pressed="true" data-i18n="tp_flat">Ровный звук</button>
+                  <button type="button" class="mode-pill" data-tone="warm" aria-pressed="false" data-i18n="tp_warm">Глубже бас</button>
+                  <button type="button" class="mode-pill" data-tone="voice" aria-pressed="false" data-i18n="tp_voice">Чётче голос</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Safe rollback with seamless editorial art -->
+        <div class="walk-panel" id="walk-safe" role="tabpanel">
+          <div class="walk-grid">
+            <div class="walk-copy">
+              <h3 data-i18n="w3_h">Всё можно посмотреть заранее и вернуть назад</h3>
+              <p data-i18n="w3_p1">Перед тем как что-то применить, приложение сохраняет нетронутые заводские копии системных файлов и показывает понятный список изменений.</p>
+              <p data-i18n="w3_p2">Не понравился результат? Одно нажатие возвращает заводской звук. Пришло обновление системы или телефон не запустился после неудачного эксперимента? Встроенная страховка сама откатит правки.</p>
+            </div>
+            <figure class="editorial-art safe-art">
+              <img src="./img/story-safe.webp" width="511" height="434" loading="lazy" alt="Архивная папка с сохранённой звуковой волной и оранжевой стрелкой возврата">
+            </figure>
+          </div>
+        </div>
+
+        <!-- Progressive disclosure for enthusiasts who WANT the deep tech terms -->
+        <details class="tech-details" data-reveal style="--d: 140ms">
+          <summary>
+            <span data-i18n="tech_sum">Технические подробности для опытных пользователей</span>
+            <span class="tech-details__icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="tech-details__body">
+            <div>
+              <strong data-i18n="td1_t">Что меняется в аудио-тракте</strong>
+              <p data-i18n="td1_d">Снижение HPF наушников до 4 Гц, отключение DRC/софтклиппинга и батарейного троттлинга, 30/50/100 шагов громкости, флаги DIRECT_PCM и AAudio MMAP, выбор разрядности и частоты дискретизации, настройка Bluetooth (SBC HD Dual Channel, aptX Adaptive, отключение Absolute Volume) и регистров ALSA tinymix.</p>
+            </div>
+            <div>
+              <strong data-i18n="td2_t">Поддерживаемое железо и модели</strong>
+              <p data-i18n="td2_d">Распознавание усилителей Cirrus Logic CS35L41, TI TAS25xx, NXP/Goodix TFA98xx, Awinic AW88xx, Maxim MAX98373, Qualcomm WSA88xx и ЦАП Qualcomm WCD, ESS Sabre, AKM. Индивидуальные профили для популярных Xiaomi/POCO/Redmi, OnePlus, Realme, Google Pixel, Samsung и Sony + адаптивный режим для остальных Qualcomm и MediaTek.</p>
+            </div>
+            <div>
+              <strong data-i18n="td3_t">Архитектура NLSound App v2.0</strong>
+              <p data-i18n="td3_d">Нативный Kotlin/Compose + единый оверлей /data/adb/modules/nlsound_engine, живое сканирование XML/ACDB/ELF, встроенная студия Dolby Atmos DAX3 (DaxTune: 20-band GEQ, 77-bin Hybrid QMF PEQ, AutoEQ, Stage Radar, MBDRC), диагностика AudioFlinger/ALSA/param.tee, SHA-256 Golden Stock, журнал Room, Bootloop Guard и Integrity Guard.</p>
+            </div>
+            <div>
+              <strong data-i18n="td4_t">Совместимость</strong>
+              <p data-i18n="td4_d">Модуль v4.5: Android 9–15+, Magisk v24+ / KernelSU / APatch, Magic Mount, OverlayFS, Mountify, AML, ViPER4Android, JamesDSP. Приложение v2.0: Android 12+ (minSdk 31, arm64-v8a), Magisk / KernelSU / APatch, плитки быстрых настроек (Dolby, USB-микрофон).</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= TEAM ================= -->
+    <section class="section" id="team">
+      <div class="wrap team-grid">
+        <div class="team-copy" data-reveal>
+          <h2 data-i18n="team_h2">Кто делает NLSound</h2>
+          <p data-i18n="team_p1">
+            NLSound — независимый некоммерческий проект с открытым исходным кодом. Мы начали делать его сами для себя и сообщества, потому что устали от закрытых «волшебных» сборок, где непонятно, что реально происходит с телефоном.
           </p>
-        </div>
+          <p data-i18n="team_p2">
+            Весь код модуля и нового приложения открыт на GitHub под лицензией GNU GPL-3.0. Мы общаемся с пользователями напрямую в Telegram, читаем отчёты об ошибках и развиваем проект вместе с теми, кому важен чистый звук.
+          </p>
 
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ================= INTERACTIVE RACK TERMINAL ================= -->
-  <section id="interactive" class="py-24 border-b border-wire bg-[#07080c] relative">
-    <div class="max-w-4xl mx-auto px-6">
-      
-      <div class="reveal text-center mb-12">
-        <div class="font-mono text-xs text-amber-500 uppercase tracking-widest mb-2" data-i18n="rack_tag">// ТАКТИЛЬНЫЙ СИМУЛЯТОР</div>
-        <h2 class="text-3xl font-bold uppercase text-white font-sans" data-i18n="rack_title">Интерактивный пульт установщика</h2>
-        <p class="text-slate-400 text-xs mt-2 font-mono" data-i18n="rack_hint">В рекавери управление идёт клавишами громкости. Нажимайте кнопки ниже:</p>
-      </div>
-
-      <!-- Studio Rack Console Unit -->
-      <div class="reveal reveal-delay-1 studio-panel rounded-xl overflow-hidden border border-wire shadow-2xl">
-        
-        <!-- Hardware Faceplate Header -->
-        <div class="bg-[#151822] px-6 py-3 border-b border-wire flex items-center justify-between font-mono text-xs">
-          <div class="flex items-center gap-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b] animate-pulse"></span>
-            <span class="text-white font-bold tracking-wider">NLSOUND_INSTALL_CONSOLE</span>
+          <div class="credits-list">
+            <div class="credit-row">
+              <div>
+                <strong>NLSound Team · Briclyaz</strong>
+                <span data-i18n="cr_nl">Разработка модуля NLSound v4.5 и нового приложения NLSound v2.0.</span>
+              </div>
+              <a class="btn btn-outline btn-compact" href="https://github.com/Briclyaz/NLSound-app" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner">GitHub</span>
+              </a>
+            </div>
+            <div class="credit-row">
+              <div>
+                <strong>DaxTune · pohorg43</strong>
+                <span data-i18n="cr_dax">Соразработчик встроенного движка настройки Dolby Atmos (GNU GPL-3.0).</span>
+              </div>
+              <a class="btn btn-outline btn-compact" href="https://github.com/pohorg43/daxtune" target="_blank" rel="noopener noreferrer">
+                <span class="btn-inner">pohorg43/daxtune</span>
+              </a>
+            </div>
           </div>
-          <div class="text-slate-400 text-[11px]" id="stepNum">[01/05] АКТИВЕН</div>
         </div>
 
-        <!-- Terminal Screen Output -->
-        <div class="p-6 bg-[#06070a] font-mono text-xs sm:text-sm text-slate-200 min-h-[280px] leading-relaxed whitespace-pre-line border-b border-wire" id="terminalText">
-          <!-- Populated by JS -->
+        <aside class="seal-wrap" data-reveal="scale" style="--d: 100ms">
+          <button type="button" class="cookie-seal-btn" id="cookieSealBtn" aria-label="Повернуть фирменный знак NLSound">
+            <svg class="cookie-seal-bg" id="cookieSealBg" viewBox="0 0 120 120" aria-hidden="true">
+              <path fill="#141416" d="M60 4 C68 4, 73 11, 80 14 C88 17, 96 15, 102 21 C108 27, 106 35, 109 43 C112 50, 118 55, 118 63 C118 71, 111 76, 108 83 C105 91, 107 99, 100 105 C94 110, 86 108, 78 111 C71 114, 66 118, 58 118 C50 118, 45 112, 38 109 C30 106, 22 108, 16 102 C10 96, 12 88, 9 80 C6 73, 2 68, 2 60 C2 52, 8 47, 11 40 C14 32, 12 24, 18 18 C24 12, 32 14, 40 11 C47 8, 52 4, 60 4 Z"/>
+            </svg>
+            <svg class="cookie-seal-fg" width="74" height="74" viewBox="0 0 108 108" aria-hidden="true">
+              <path fill="#F4F3EF" d="M28,33 H35.5 L47.5,57.5 V33 H54.5 V75 H47 L35,50.5 V75 H28 Z"/>
+              <path fill="#F4F3EF" d="M61,33 H68.5 V67.5 H80.5 V75 H61 Z"/>
+              <circle cx="75.5" cy="38.5" r="5.5" fill="#FF6B35"/>
+            </svg>
+          </button>
+          <h3>Открытый код · GPL-3.0</h3>
+          <p style="font-size:15px;color:var(--ink-2);max-width:28ch" data-i18n="seal_p">Бесплатно, без рекламы и скрытых ограничений.</p>
+          <span class="seal-hint" data-i18n="seal_hint">Нажмите на знак — он крутится, как в приложении</span>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section faq-section" id="faq">
+      <div class="wrap">
+        <div class="section-intro" data-reveal>
+          <h2 data-i18n="faq_h2">Частые вопросы</h2>
+          <p class="lead" data-i18n="faq_lead">Коротко и по делу — без лишних терминов.</p>
         </div>
 
-        <!-- Hardware Push Buttons -->
-        <div class="bg-[#12141c] p-6 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-            <i data-lucide="radio" class="w-4 h-4 text-amber-400"></i>
-            <span data-i18n="ctrl_label">Управление установкой:</span>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <button id="volUp" class="px-5 py-3 rounded bg-[#1a1d28] hover:bg-[#222736] active:scale-95 border border-wire text-amber-400 font-mono text-xs font-bold flex items-center gap-2 transition shadow-lg">
-              <i data-lucide="chevron-down" class="w-4 h-4"></i>
-              <span>[VOL+] <span data-i18n="btn_next">СЛЕДУЮЩИЙ</span></span>
+        <div class="faq-list" data-reveal style="--d: 60ms">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span data-i18n="q1">Нужен ли Root на телефоне?</span>
+              <span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
             </button>
-            <button id="volDown" class="px-6 py-3 rounded bg-amber-500 hover:bg-amber-400 active:scale-95 text-black font-mono text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-amber-500/20">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              <span>[VOL-] <span data-i18n="btn_select">ВЫБРАТЬ</span></span>
+            <div class="faq-body"><div class="faq-body__inner">
+              <p data-i18n="a1">Да. Обычным приложениям Android запрещает менять системные настройки звука и громкости. Подойдёт Magisk (от версии 24), KernelSU или APatch.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="q2">Что поставить прямо сейчас — модуль или приложение?</span>
+              <span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
             </button>
+            <div class="faq-body"><div class="faq-body__inner">
+              <p data-i18n="a2">Если нужен проверенный стабильный вариант на каждый день — ставьте модуль v4.5 с GitHub. Новое приложение v2.0 сейчас проходит закрытое бета-тестирование и выйдет в свет совсем скоро — анонс релиза и все новости публикуются в нашем Telegram-канале @nlsound_updates.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="q3">Это безопасно? Можно ли вернуть заводской звук?</span>
+              <span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+            </button>
+            <div class="faq-body"><div class="faq-body__inner">
+              <p data-i18n="a3">Да. Сама система телефона не перезаписывается — все правки накладываются поверх и легко отключаются. В новом приложении дополнительно хранятся нетронутые копии исходных файлов, есть возврат в одно нажатие и автоматическая страховка при сбоях загрузки.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="q4">Есть ли реклама или скрытый сбор данных?</span>
+              <span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+            </button>
+            <div class="faq-body"><div class="faq-body__inner">
+              <p data-i18n="a4">Рекламы и платных функций нет и не будет. В новом приложении предусмотрена базовая телеметрия для поиска ошибок и улучшения поддержки устройств, но она полностью прозрачна и свободно отключается в настройках. Весь исходный код открыт на GitHub.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="q5">Подойдёт ли для моего телефона?</span>
+              <span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+            </button>
+            <div class="faq-body"><div class="faq-body__inner">
+              <p data-i18n="a5">Лучше всего NLSound работает на смартфонах с процессорами Qualcomm Snapdragon (Xiaomi, POCO, OnePlus, Realme, Samsung, Sony), а также поддерживает Google Pixel и базово MediaTek. Если сомневаетесь — просто спросите в нашем чате @nlsound_support, там подскажут по вашей модели.</p>
+            </div></div>
           </div>
         </div>
-
       </div>
+    </section>
 
-    </div>
-  </section>
-
-  <!-- ================= DEVICE & CHIP DATABASE ================= -->
-  <section id="models" class="py-24 border-b border-wire">
-    <div class="max-w-5xl mx-auto px-6">
-      
-      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-        <div>
-          <div class="font-mono text-xs text-amber-500 uppercase tracking-widest mb-1" data-i18n="db_tag">// СОВМЕСТИМОСТЬ СМАРТФОНОВ</div>
-          <h2 class="text-3xl font-bold uppercase text-white font-sans" data-i18n="db_title">База аппаратных пресетов</h2>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="relative w-full md:w-80">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="modelFilter" placeholder="Поиск (ishtar, Pixel, OP13, TFA...)" data-i18n-placeholder="search_placeholder" class="w-full bg-rack border border-wire rounded px-3 py-2 pl-9 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+    <!-- ================= SEAMLESS CLOSING CTA ================= -->
+    <section class="closing-band">
+      <figure class="page-decor decor--close-left" data-parallax="16" aria-hidden="true">
+        <img src="./img/decor-dial.webp" width="453" height="386" loading="lazy" alt="">
+      </figure>
+      <figure class="page-decor decor--close-right" data-parallax="18" aria-hidden="true">
+        <img src="./img/decor-vinyl.webp" width="608" height="577" loading="lazy" alt="">
+      </figure>
+      <div class="wrap">
+        <div class="closing-inner" data-reveal>
+          <h2 data-i18n="close_h2">Попробуйте на своих наушниках</h2>
+          <p data-i18n="close_p">Поставьте стабильный модуль v4.5 сегодня, а о выходе нового приложения NLSound v2.0 первыми узнаете в нашем Telegram-канале — релиз совсем скоро.</p>
+          <div class="closing-actions">
+            <a class="btn btn-primary" href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" rel="noopener noreferrer">
+              <span class="btn-inner" data-i18n="cta_mod">Скачать модуль v4.5</span>
+            </a>
+            <a class="btn btn-outline" href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer">
+              <span class="btn-inner" data-i18n="cta_tg">Следить за релизом в Telegram</span>
+            </a>
+          </div>
         </div>
       </div>
+    </section>
+  </main>
 
-      <!-- Models List Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="modelsGrid">
-        
-        <div class="model-row reveal reveal-delay-1 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="xiaomi poco redmi ishtar aurora star cmi marble alioth vayu surya citrus sweet joyeuse 14 13 11 ultra poco f5 poco f3 note 10 pro">
-          <div>
-            <div class="font-bold text-white text-sm font-sans">Xiaomi / POCO / Redmi</div>
-            <div class="font-mono text-xs text-slate-400 mt-1">14/13/11 Ultra, POCO F5/F3, X3 Pro, Note 10 Pro...</div>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-sheet" data-reveal>
+        <div class="footer-main">
+          <div class="footer-brand-col">
+            <a class="brand-link" href="#top" aria-label="NLSound">
+              <svg width="34" height="34" viewBox="0 0 108 108" aria-hidden="true">
+                <rect width="108" height="108" rx="24" fill="#141416"/>
+                <path fill="#F4F3EF" d="M28,33 H35.5 L47.5,57.5 V33 H54.5 V75 H47 L35,50.5 V75 H28 Z"/>
+                <path fill="#F4F3EF" d="M61,33 H68.5 V67.5 H80.5 V75 H61 Z"/>
+                <circle cx="75.5" cy="38.5" r="5.5" fill="#FF6B35"/>
+              </svg>
+              <span class="brand-word">NLSound</span>
+            </a>
+            <p data-i18n="footer_about">Независимый проект команды NLSound: делаем чистый звук на Android понятным, безопасным и открытым для каждого.</p>
+            <div class="footer-tags">
+              <span class="footer-tag">GNU GPL-3.0</span>
+              <span class="footer-tag" data-i18n="ftag_noncom">Без рекламы</span>
+              <span class="footer-tag" data-i18n="ftag_soon">App v2.0 · скоро</span>
+            </div>
           </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRESET_ACTIVE</span>
+
+          <div class="footer-col">
+            <h3 data-i18n="fcol_products">Продукты</h3>
+            <ul>
+              <li><a href="https://github.com/Briclyaz/NLSound_module_QCom/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="fl_dl">Скачать модуль v4.5</a></li>
+              <li><a href="https://github.com/Briclyaz/NLSound_module_QCom" target="_blank" rel="noopener noreferrer" data-i18n="foot_mod">GitHub модуля</a></li>
+              <li><a href="https://github.com/Briclyaz/NLSound-app" target="_blank" rel="noopener noreferrer" data-i18n="foot_app">GitHub приложения v2.0</a></li>
+              <li><a href="https://github.com/pohorg43/daxtune" target="_blank" rel="noopener noreferrer">DaxTune · pohorg43</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="fcol_comm">Сообщество</h3>
+            <ul>
+              <li><a href="https://t.me/nlsound_updates" target="_blank" rel="noopener noreferrer" data-i18n="fl_chan">Канал @nlsound_updates</a></li>
+              <li><a href="https://t.me/nlsound_support" target="_blank" rel="noopener noreferrer" data-i18n="fl_chat">Чат @nlsound_support</a></li>
+              <li><a href="#sound" data-i18n="nav_sound">Что меняется</a></li>
+              <li><a href="#faq" data-i18n="nav_faq">Частые вопросы</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div class="model-row reveal reveal-delay-2 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="oneplus 13 12 12r ace 3 9 pro 9r 7 7t op5d55l1 op595dl1 op5d3bl1 op5929l1">
-          <div>
-            <div class="font-bold text-white text-sm font-sans">OnePlus Series</div>
-            <div class="font-mono text-xs text-slate-400 mt-1">OnePlus 13, 12, 12R, Ace 3, 9 Pro, 9R, 7/7T/Pro...</div>
-          </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRESET_ACTIVE</span>
+        <div class="footer-bottom">
+          <span><strong style="color:var(--ink)">NLSound Team</strong> · <span data-i18n="footer_note">Некоммерческий проект с открытым исходным кодом.</span></span>
+          <a class="top-btn" href="#top">
+            <span data-i18n="back_top">Наверх</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </a>
         </div>
-
-        <div class="model-row reveal reveal-delay-1 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="google pixel 8 8 pro 7 7 pro 6 6 pro 6a shiba husky cheetah bluejay oriole raven panther">
-          <div>
-            <div class="font-bold text-white text-sm font-sans">Google Pixel</div>
-            <div class="font-mono text-xs text-slate-400 mt-1">Pixel 8/8 Pro, 7 Pro (DSP bypass), 6/6 Pro/6a/7...</div>
-          </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRESET_ACTIVE</span>
-        </div>
-
-        <div class="model-row reveal reveal-delay-2 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="realme 12 pro+ gt neo 5 gt neo gt 2 re5c82l1 re5c4fl1 re5473">
-          <div>
-            <div class="font-bold text-white text-sm font-sans">Realme Series</div>
-            <div class="font-mono text-xs text-slate-400 mt-1">Realme 12 Pro+, GT Neo 5, GT Neo, GT 2...</div>
-          </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRESET_ACTIVE</span>
-        </div>
-
-        <div class="model-row reveal reveal-delay-3 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="samsung sony galaxy s22 ultra b0q xperia 1 ii xperia 5 iv xq-at52 xq-cq62">
-          <div>
-            <div class="font-bold text-white text-sm font-sans">Samsung & Sony</div>
-            <div class="font-mono text-xs text-slate-400 mt-1">Galaxy S22 Ultra, Xperia 1 II, Xperia 5 IV...</div>
-          </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRESET_ACTIVE</span>
-        </div>
-
-        <div class="model-row reveal reveal-delay-4 p-4 rounded-lg bg-rack border border-wire flex items-center justify-between" data-search="qualcomm mediatek dimensity helio universal cirrus tas tfa awinic max98 wsa wcd other">
-          <div>
-            <div class="font-bold text-white text-sm font-sans" data-i18n="model_other_title">Остальные устройства (Snapdragon / MTK)</div>
-            <div class="font-mono text-xs text-slate-400 mt-1" data-i18n="model_other_desc">Автодетект шин I2C/SoundWire и адаптивная калибровка</div>
-          </div>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ADAPTIVE_TUNING</span>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ================= STAR HISTORY ================= -->
-  <section class="py-20 border-b border-wire bg-[#07080c] text-center">
-    <div class="max-w-4xl mx-auto px-6 reveal">
-      <div class="font-mono text-xs text-amber-500 uppercase tracking-widest mb-1" data-i18n="star_tag">// РЕПУТАЦИЯ & СООБЩЕСТВО</div>
-      <h2 class="text-2xl font-bold uppercase text-white mb-2 font-sans" data-i18n="star_h">Динамика звёзд на GitHub</h2>
-      <p class="text-xs text-slate-400 font-mono mb-8" data-i18n="star_p">Живая статистика доверия аудитории к проекту NLSound.</p>
-
-      <div class="p-4 rounded-xl studio-panel inline-block max-w-full overflow-hidden border border-wire">
-        <a href="https://star-history.com/#Briclyaz/NLSound_module_QCom&Date" target="_blank">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Briclyaz/NLSound_module_QCom&type=Date&theme=dark" />
-            <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Briclyaz/NLSound_module_QCom&type=Date" />
-            <img alt="NLSound Star History Chart" src="https://api.star-history.com/svg?repos=Briclyaz/NLSound_module_QCom&type=Date" class="max-w-full h-auto" width="700" />
-          </picture>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= FOOTER ================= -->
-  <footer class="py-12 bg-[#050608] text-slate-500 font-mono text-xs">
-    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-        <span class="text-white font-bold">NLSOUND</span>
-        <span>&bull; Pure Engineering Audio Core</span>
-      </div>
-      <div class="flex items-center gap-6">
-        <a href="https://t.me/nlsound_updates" target="_blank" class="hover:text-amber-400 transition">TELEGRAM_CHANNEL</a>
-        <a href="https://t.me/nlsound_support" target="_blank" class="hover:text-amber-400 transition">SUPPORT_CHAT</a>
-        <a href="https://github.com/Briclyaz/NLSound_module_QCom" target="_blank" class="hover:text-amber-400 transition">GITHUB_REPO</a>
       </div>
     </div>
   </footer>
 
-  <!-- ================= SCRIPTS ================= -->
-  <script>
-    // 1. Initialize Lucide Icons
-    lucide.createIcons();
-
-    // 2. Real-Time Hardware Audio Scope Simulation (Canvas)
-    const canvas = document.getElementById('scopeCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, tick = 0;
-
-    function resizeScope() {
-      width = canvas.width = canvas.parentElement.offsetWidth;
-      height = canvas.height = canvas.parentElement.offsetHeight;
-    }
-    window.addEventListener('resize', resizeScope);
-    resizeScope();
-
-    function drawScope() {
-      ctx.fillStyle = '#050608';
-      ctx.fillRect(0, 0, width, height);
-
-      // Grid Lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < width; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-      for (let y = 0; y < height; y += 30) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
-
-      // Frequency Spectrum Bars
-      const numBars = 32;
-      const barWidth = width / numBars;
-      for (let i = 0; i < numBars; i++) {
-        const freqAmp = Math.sin(tick * 0.04 + i * 0.25) * 0.5 + 0.5;
-        const subBoost = i < 4 ? 1.4 : (1 - i / numBars);
-        const barHeight = freqAmp * 60 * subBoost + 10;
-        
-        ctx.fillStyle = i < 4 ? 'rgba(245, 158, 11, 0.35)' : 'rgba(255, 255, 255, 0.08)';
-        ctx.fillRect(i * barWidth + 2, height - barHeight - 20, barWidth - 4, barHeight);
-      }
-
-      // Oscilloscope Beam
-      ctx.beginPath();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#f59e0b';
-      ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 8;
-
-      for (let x = 0; x < width; x += 2) {
-        const rawWave = Math.sin(x * 0.02 + tick * 0.08) * 25 * Math.sin(tick * 0.02)
-                      + Math.sin(x * 0.005 - tick * 0.04) * 35;
-        const y = height * 0.45 + rawWave;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      tick++;
-      requestAnimationFrame(drawScope);
-    }
-    drawScope();
-
-    // 3. Scroll Reveal Engine
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-        }
-      });
-    }, {
-      threshold: 0.12,
-      rootMargin: "0px 0px -40px 0px"
-    });
-
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // 4. Bilingual Terminal Simulator Steps
-    const terminalSteps = {
-      ru: [
-        {
-          tag: "[01/15] ШАГИ ГРОМКОСТИ МУЗЫКИ",
-          body: "Изменяет количество делений на шкале громкости мультимедиа (по умолчанию всего 15).\n\n[*] Рекомендуется 30 или 50: плавная регулировка без лишних нажатий.",
-          opts: ["1. Пропустить • Сток (15 шагов)", "2. 30 шагов   • [Рекомендуется] Баланс", "3. 50 шагов   • Очень плавная шкала", "4. 100 шагов  • Ультра-плавно"]
-        },
-        {
-          tag: "[02/15] АППАРАТНАЯ ГРОМКОСТЬ (MIXER)",
-          body: "Повышает цифровой уровень усиления в микшере для динамиков и проводных наушников.\n\n[i] Стандарт — 84. Выше 96 возможен клиппинг на пиках громкости.",
-          opts: ["1. Пропустить • Оставить как есть", "2. 78         • Тише стока", "3. 84         • Сток [Безопасно]", "4. 90         • Умеренное усиление", "5. 96         • Ощутимо громче [Оптимум]"]
-        },
-        {
-          tag: "[06/15] ОТКЛЮЧЕНИЕ DRC И ЛИМИТЕРОВ",
-          body: "Отключает в микшере и XML динамическую компрессию (DRC), софтклиппинг и глушение при низком заряде АКБ.\n\n• Звук становится открытым и хлёстким.",
-          opts: ["1. Установить [VOL+]", "2. Пропустить [VOL-]"]
-        },
-        {
-          tag: "[08/15] СРЕЗ ФИЛЬТРА НАУШНИКОВ (4 ГЦ)",
-          body: "Снижает частоту среза High-Pass фильтра (HPF) в mixer_paths с ~25 Гц до 4 Гц.\n\n• Возвращает осязаемый глубокий саб-бас.",
-          opts: ["1. Установить [VOL+]", "2. Пропустить [VOL-]"]
-        },
-        {
-          tag: "[11/15] ПРЯМОЙ ВЫВОД DIRECT_PCM",
-          body: "Добавляет флаги DIRECT_PCM в политики audio policy.\n\nПлееры отдают звук в ЦАП напрямую, минуя системный микшер Android.",
-          opts: ["1. Установить [VOL+]", "2. Пропустить [VOL-]"]
-        }
-      ],
-      en: [
-        {
-          tag: "[01/15] MEDIA VOLUME STEPS",
-          body: "Changes the number of steps on the media volume slider (stock Android has only 15).\n\n[*] 30 or 50 is recommended for smoother control without too many button clicks.",
-          opts: ["1. Skip      • Stock default (15 steps)", "2. 30 steps  • [Recommended] Balanced", "3. 50 steps  • Smooth control", "4. 100 steps • Ultra-fine control"]
-        },
-        {
-          tag: "[02/15] MAXIMUM HARDWARE VOLUME (MIXER)",
-          body: "Adjusts digital preamp gain in mixer_paths for built-in speakers and wired headphones.\n\n[i] Stock value is 84. Values above 96 may cause clipping on peaks.",
-          opts: ["1. Skip • Keep stock level", "2. 78   • Lower than stock", "3. 84   • Stock level [Safe]", "4. 90   • Moderate boost", "5. 96   • Noticeable boost [Optimal]"]
-        },
-        {
-          tag: "[06/15] DISABLE DRC & LIMITERS",
-          body: "Disables Dynamic Range Compression (DRC), soft-clipping, and low-battery volume throttling in mixer and XML.\n\n• Audio becomes open and punchy.",
-          opts: ["1. Install [VOL+]", "2. Skip [VOL-]"]
-        },
-        {
-          tag: "[08/15] HEADPHONE HIGH-PASS FILTER (4 HZ)",
-          body: "Lowers High-Pass Filter (HPF) cutoff in mixer_paths from ~25 Hz down to 4 Hz.\n\n• Restores deep physical sub-bass reproduction.",
-          opts: ["1. Install [VOL+]", "2. Skip [VOL-]"]
-        },
-        {
-          tag: "[11/15] DIRECT PCM AUDIO ROUTING",
-          body: "Adds DIRECT_PCM flags to audio output policies.\n\nPlayers send untouched audio straight to the DAC, bypassing the Android OS mixer.",
-          opts: ["1. Install [VOL+]", "2. Skip [VOL-]"]
-        }
-      ]
-    };
-
-    let activeLang = 'ru';
-    let currentStep = 0;
-    let selectedOption = 1;
-
-    function updateConsole() {
-      const langSteps = terminalSteps[activeLang] || terminalSteps.ru;
-      const s = langSteps[currentStep];
-      const statusLabel = activeLang === 'ru' ? 'АКТИВЕН' : 'ACTIVE';
-      document.getElementById('stepNum').innerText = `[0${currentStep + 1}/05] ${statusLabel}`;
-
-      let out = `<span class="text-amber-400 font-bold tracking-wider">${s.tag}</span>\n`;
-      out += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-      out += `${s.body}\n\n`;
-      
-      const controlsHint = activeLang === 'ru'
-        ? `<span class="text-slate-500">[VOL+] Следующий пункт   ┃   [VOL-] Выбрать</span>\n\n`
-        : `<span class="text-slate-500">[VOL+] Next item         ┃   [VOL-] Select</span>\n\n`;
-      out += controlsHint;
-
-      s.opts.forEach((o, i) => {
-        if (i === selectedOption) {
-          out += `<span class="text-black bg-amber-400 px-1.5 py-0.5 rounded font-bold">➔ ${o}</span>\n`;
-        } else {
-          out += `   ${o}\n`;
-        }
-      });
-
-      document.getElementById('terminalText').innerHTML = out;
-    }
-
-    document.getElementById('volUp').addEventListener('click', () => {
-      const langSteps = terminalSteps[activeLang] || terminalSteps.ru;
-      selectedOption = (selectedOption + 1) % langSteps[currentStep].opts.length;
-      updateConsole();
-    });
-
-    document.getElementById('volDown').addEventListener('click', () => {
-      const langSteps = terminalSteps[activeLang] || terminalSteps.ru;
-      currentStep = (currentStep + 1) % langSteps.length;
-      selectedOption = 0;
-      updateConsole();
-    });
-
-    updateConsole();
-
-    // 5. Device Search & Real-Time Filter
-    document.getElementById('modelFilter').addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      document.querySelectorAll('.model-row').forEach(row => {
-        const text = row.getAttribute('data-search') + ' ' + row.innerText.toLowerCase();
-        row.style.display = text.includes(q) ? 'flex' : 'none';
-      });
-    });
-
-    // 6. Complete Dictionary for Full Bilingual Coverage
-    const dict = {
-      ru: {
-        badge_cost_lbl: "СТОИМОСТЬ",
-        badge_cost_val: "Бесплатно",
-        badge_os_lbl: "ЛИЦЕНЗИЯ",
-        badge_os_val: "Open Source",
-        badge_com_lbl: "СТАТУС",
-        badge_com_val: "Некоммерческий",
-        nav_spec: "/ АЧХ & Лимитеры",
-        nav_pipeline: "/ Тракт ALSA",
-        nav_installer: "/ Пульт калибровки",
-        nav_models: "/ База чипов",
-        nav_get: "СКАЧАТЬ",
-        hero_status: "Аппаратное переопределение DSP • Android 9—15",
-        hero_h1: "Бескомпромиссная",
-        hero_h2: "чистота звука",
-        hero_desc: "Прямое управление регистрами SmartPA-усилителей, аппаратный спуск фильтра HPF до 4 Гц, прямое вещание Direct PCM и ликвидация динамического сжатия (DRC).",
-        btn_hero_download: "Скачать архив ZIP",
-        btn_hero_tg: "Чат сообщества",
-        bench_tag: "// ТЕХНИЧЕСКИЙ АУДИТ",
-        bench_title: "Сравнение звукового тракта",
-        bench_desc: "Разница между принудительными ограничениями заводского Android и чистым аппаратным выводом NLSound.",
-        stock_header: "[ СТОКОВЫЙ ANDROID ]",
-        nl_header: "[ NLSOUND ENGINE ]",
-        s1_t: "Глухой саб-бас (срез от 25 Гц)",
-        s1_d: "Заводской HPF-фильтр в микшере режет инфразвук, лишая наушники физического плотного удара.",
-        s2_t: "Динамическое сжатие (DRC & Softclip)",
-        s2_d: "Пики треков программно сплющиваются, превращая насыщенную инструментальную музыку в кашу.",
-        s3_t: "Грубая 15-ступенчатая шкала громкости",
-        s3_d: "Каждый шаг меняет громкость слишком резко: либо слишком тихо, либо уже оглушающе.",
-        s4_t: "Принудительный ресемплинг AudioFlinger",
-        s4_d: "Все треки принудительно пересжимаются системным микшером с потерей исходной точности.",
-        n1_t: "Честный суб-бас с 4 Гц",
-        n1_d: "Регистры HPF смещаются до 4 Гц, открывая глубочайший осязаемый суб-басовый фундамент.",
-        n2_t: "Нулевая компрессия (Чистая динамика)",
-        n2_d: "Отключение лимитеров и компрессоров (MBDRC, Softclip) даёт натуральную взрывную атаку.",
-        n3_t: "Плавные 30, 50 или 100 делений громкости",
-        n3_d: "Точнейший контроль уровня звучания под любую чувствительность наушников.",
-        n4_t: "Прямой вывод Direct PCM",
-        n4_d: "Аудиоплееры говорят с аппаратным ЦАП напрямую, минуя любые искажения микшера ОС.",
-        pipe_tag: "// АРХИТЕКТУРА МОДУЛЯ",
-        pipe_title: "Модификация на уровне ядра",
-        c1_h: "Калибровка SmartPA & ЦАП",
-        c1_p: "Прямое переопределение регистров через кастомный бинарник tinymix_ext для чипов Cirrus Logic (CS35L41), TI TAS25xx, NXP TFA и Qualcomm WCD.",
-        c2_h: "SBC HD & Фикс Absolute Volume",
-        c2_p: "Разблокировка Dual Channel режима высокого битрейта для SBC, анлок aptX Adaptive 2.2 и ликвидация бага тихого звука в беспроводных наушниках.",
-        c3_h: "Линеаризация Dolby Atmos",
-        c3_p: "Отключение агрессивного авто-левелера (volume leveler) и синтетического 3D-эхо. Звук остаётся естественным, сбалансированным и не проседает на басу.",
-        rack_tag: "// ТАКТИЛЬНЫЙ СИМУЛЯТОР",
-        rack_title: "Интерактивный пульт установщика",
-        rack_hint: "В менеджере управление осуществляется клавишами громкости. Нажимайте кнопки ниже:",
-        ctrl_label: "Управление установкой:",
-        btn_next: "СЛЕДУЮЩИЙ",
-        btn_select: "ВЫБРАТЬ",
-        db_tag: "// СОВМЕСТИМОСТЬ СМАРТФОНОВ",
-        db_title: "База аппаратных пресетов",
-        search_placeholder: "Поиск (ishtar, Pixel, OP13, TFA...)",
-        model_other_title: "Остальные устройства (Snapdragon / MTK)",
-        model_other_desc: "Автодетект шин I2C/SoundWire и адаптивная калибровка",
-        star_tag: "// РЕПУТАЦИЯ & СООБЩЕСТВО",
-        star_h: "Динамика звёзд на GitHub",
-        star_p: "Живая статистика доверия аудитории к проекту NLSound."
-      },
-      en: {
-        badge_cost_lbl: "PRICING",
-        badge_cost_val: "100% Free",
-        badge_os_lbl: "LICENSE",
-        badge_os_val: "Open Source",
-        badge_com_lbl: "STATUS",
-        badge_com_val: "Non-Profit",
-        nav_spec: "/ DSP & Limiters",
-        nav_pipeline: "/ ALSA Pipeline",
-        nav_installer: "/ Hardware Console",
-        nav_models: "/ Chipset DB",
-        nav_get: "GET ZIP",
-        hero_status: "Hardware DSP Override • Android 9—15",
-        hero_h1: "Uncompromised",
-        hero_h2: "Acoustic Purity",
-        hero_desc: "Direct SmartPA register calibration, hardware 4Hz sub-bass HPF extension, native Direct PCM routing, and complete Dynamic Range Compression (DRC) bypass.",
-        btn_hero_download: "Download Release ZIP",
-        btn_hero_tg: "Community Chat",
-        bench_tag: "// TECHNICAL BENCHMARK",
-        bench_title: "Audio Pipeline Comparison",
-        bench_desc: "Direct architectural contrast between stock Android DSP throttles and uncompressed NLSound output.",
-        stock_header: "[ STOCK ANDROID ]",
-        nl_header: "[ NLSOUND ENGINE ]",
-        s1_t: "Muffled Sub-Bass (Cut below 25 Hz)",
-        s1_d: "Stock HPF filter in mixer cuts deep infrasound, depriving headphones of physical punch and sub-bass rumble.",
-        s2_t: "Dynamic Compression (DRC & Softclip)",
-        s2_d: "Signal peaks are compressed and flattened by software, turning complex acoustic passages into a muddy mess.",
-        s3_t: "Coarse 15-Step Volume Curve",
-        s3_d: "Volume steps change too abruptly: either too quiet or immediately deafening for sensitive headphones.",
-        s4_t: "Forced AudioFlinger Resampling",
-        s4_d: "All audio streams are forcibly resampled and mixed by the OS mixer, degrading audio resolution and dynamics.",
-        n1_t: "True Sub-Bass Down to 4 Hz",
-        n1_d: "HPF registers are pushed down to 4 Hz, restoring a deep, physical sub-bass foundation for wired audio.",
-        n2_t: "Zero Compression (Pure Dynamics)",
-        n2_d: "Disabled limiters, companders, and soft-clip algorithms preserve natural dynamic contrast and transients.",
-        n3_t: "Smooth 30, 50, or 100 Volume Steps",
-        n3_d: "Ultra-fine volume curve tailored to sensitive in-ear monitors or demanding full-size headphones.",
-        n4_t: "Native Direct PCM Output",
-        n4_d: "Music players communicate directly with the hardware DAC, bypassing Android OS mixer artifacts.",
-        pipe_tag: "// CORE ARCHITECTURE",
-        pipe_title: "Kernel-Level Sound Pipeline",
-        c1_h: "SmartPA & DAC Calibration",
-        c1_p: "Direct low-level register overrides via tinymix_ext for Cirrus Logic (CS35L41), TI TAS25xx, NXP TFA, and Qualcomm WCD.",
-        c2_h: "SBC HD & Absolute Volume Fix",
-        c2_p: "Unlocks SBC Dual Channel high bitrate, enables aptX Adaptive 2.2 enhancements, and eliminates low volume bugs on Bluetooth.",
-        c3_h: "Dolby Atmos Linearization",
-        c3_p: "Disables aggressive volume pumping and hollow artificial 3D delays, preserving natural frequency balance and punchy bass.",
-        rack_tag: "// TACTILE SIMULATOR",
-        rack_title: "Interactive Installation Console",
-        rack_hint: "Flashing uses physical volume keys. Test the installer flow below:",
-        ctrl_label: "Remote Controls:",
-        btn_next: "NEXT ITEM",
-        btn_select: "SELECT",
-        db_tag: "// HARDWARE DATABASE",
-        db_title: "Model-Specific Register Presets",
-        search_placeholder: "Search (ishtar, Pixel, OP13, TFA...)",
-        model_other_title: "Other Devices (Snapdragon / MTK)",
-        model_other_desc: "Auto-detecting I2C/SoundWire buses & adaptive tuning",
-        star_tag: "// COMMUNITY & MOMENTUM",
-        star_h: "GitHub Stargazers Momentum",
-        star_p: "Live community growth and development tracking."
-      }
-    };
-
-    // 7. Toggle Handler
-    document.getElementById('langToggle').addEventListener('click', () => {
-      activeLang = activeLang === 'ru' ? 'en' : 'ru';
-      document.documentElement.lang = activeLang;
-      document.getElementById('langText').innerText = activeLang.toUpperCase();
-      
-      // Update text nodes
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (dict[activeLang][k]) el.innerText = dict[activeLang][k];
-      });
-
-      // Update input placeholders
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        const k = el.getAttribute('data-i18n-placeholder');
-        if (dict[activeLang][k]) el.setAttribute('placeholder', dict[activeLang][k]);
-      });
-
-      // Update Interactive Console
-      updateConsole();
-    });
-  </script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

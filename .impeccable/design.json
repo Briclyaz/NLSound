@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T17:04:00Z",
+  "title": "Design System: NLSound",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Archival Studio Paper",
+        "canonical": "#F6F4EE",
+        "tonalRamp": ["#282620", "#444138", "#646053", "#878172", "#ABA596", "#CFCAB9", "#ECE9E0", "#F6F4EE"]
+      },
+      "paper-elev": {
+        "role": "neutral",
+        "displayName": "Elevated Sheet",
+        "canonical": "#FCFBF8",
+        "tonalRamp": ["#292824", "#45433D", "#66635A", "#8A867C", "#B0ACA1", "#D4D1C7", "#F2F0E9", "#FCFBF8"]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Recessed Linen",
+        "canonical": "#ECE9E0",
+        "tonalRamp": ["#26241D", "#413D32", "#5F5A4C", "#817B6A", "#A69F8D", "#C9C3B4", "#E2DDD0", "#ECE9E0"]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Deep Paper",
+        "canonical": "#E2DDD0",
+        "tonalRamp": ["#242119", "#3E392D", "#5B5443", "#7B735F", "#9E9681", "#C1BA9F", "#D7D1C2", "#E2DDD0"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Obsidian Ink",
+        "canonical": "#141416",
+        "tonalRamp": ["#141416", "#252529", "#3D3D43", "#5C5C65", "#81818D", "#AAAAB5", "#D4D4DC", "#F1F1F5"]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Umber Graphite",
+        "canonical": "#4D4942",
+        "tonalRamp": ["#1F1D1A", "#35322D", "#4D4942", "#6C675E", "#908B80", "#B6B2A7", "#DBD8CF", "#F3F2EE"]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Warm Slate Muted",
+        "canonical": "#68635A",
+        "tonalRamp": ["#23211D", "#3B3731", "#544F47", "#68635A", "#8E897F", "#B5B0A6", "#DAD6CE", "#F3F1ED"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#DFDBD0",
+        "tonalRamp": ["#25231D", "#3F3C32", "#5D594B", "#7E7968", "#A29D8B", "#C6C1B1", "#DFDBD0", "#F2F0EA"]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#C9C3B4",
+        "tonalRamp": ["#232019", "#3C372C", "#585242", "#79715E", "#9C9481", "#C9C3B4", "#E0DCD0", "#F3F1EB"]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Mark Orange",
+        "canonical": "#FF6B35",
+        "tonalRamp": ["#4A1405", "#7A2209", "#B03410", "#E04E1D", "#FF6B35", "#FF9369", "#FFC0A6", "#FFE8DE"]
+      },
+      "signal-btn": {
+        "role": "primary",
+        "displayName": "Signal Action Vermilion",
+        "canonical": "#CE4414",
+        "tonalRamp": ["#3D1103", "#6A1E06", "#9A2F0C", "#CE4414", "#EA6232", "#F78D66", "#FBBCA4", "#FDE6DC"]
+      },
+      "signal-btn-hover": {
+        "role": "primary",
+        "displayName": "Signal Action Deep",
+        "canonical": "#B5390E",
+        "tonalRamp": ["#360F02", "#5F1B05", "#8B2A0A", "#B5390E", "#D95628", "#EC825B", "#F6B59C", "#FCE4DA"]
+      },
+      "signal-ink": {
+        "role": "primary",
+        "displayName": "Signal Ink",
+        "canonical": "#BC3C10",
+        "tonalRamp": ["#381003", "#631C06", "#8F2B0B", "#BC3C10", "#DF5A2B", "#F0855E", "#F8B89F", "#FDE5DC"]
+      },
+      "signal-soft": {
+        "role": "primary",
+        "displayName": "Signal Tint",
+        "canonical": "#FBE9E1",
+        "tonalRamp": ["#3A180D", "#612A17", "#8B4128", "#B35D3F", "#D48367", "#EAB09B", "#F6D4C7", "#FBE9E1"]
+      },
+      "ok-ink": {
+        "role": "semantic",
+        "displayName": "Verified Forest",
+        "canonical": "#166534",
+        "tonalRamp": ["#092B16", "#104724", "#166534", "#228547", "#3CA361", "#6EC48C", "#ADDFBE", "#E5F3E9"]
+      },
+      "ok-soft": {
+        "role": "semantic",
+        "displayName": "Verified Mint",
+        "canonical": "#E5F3E9",
+        "tonalRamp": ["#0F2E1A", "#1C4D2D", "#2C7044", "#44945F", "#6AB684", "#9AD2AC", "#C5E8D0", "#E5F3E9"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Onest Variable)",
+        "purpose": "Hero H1 headline only; live variable wght axis shifts from 560 to 800 along the sound-feel calibration slider."
+      },
+      "headline": {
+        "displayName": "Section Headline",
+        "purpose": "Chapter-level H2 titles leading each editorial section inside .section-intro."
+      },
+      "title": {
+        "displayName": "Component Title",
+        "purpose": "H3 headings for benefit items, product choice sheets, walkthrough tabs, and FAQ triggers."
+      },
+      "lead": {
+        "displayName": "Editorial Lead",
+        "purpose": "Constrained-measure (<=56ch) plain-language summaries directly beneath H1 and H2."
+      },
+      "body": {
+        "displayName": "Body & UI Labels",
+        "purpose": "Primary Russian and English reading copy in Golos Text (17px desktop, 16px mobile), plus buttons, mode pills, release chips, and collapsible tech notes."
+      },
+      "mono-data": {
+        "displayName": "Tabular Utility",
+        "purpose": "Optional tabular JetBrains Mono utility (.mono) reserved strictly when tabular numeric alignment is required."
+      }
+    },
+    "shadows": [
+      {
+        "name": "btn-primary-rest",
+        "value": "0 8px 20px -12px rgba(20, 20, 22, 0.34)",
+        "purpose": "Subtle grounding lift for .btn-primary on light archival paper (disabled inside .closing-cta)."
+      },
+      {
+        "name": "slider-thumb",
+        "value": "0 3px 10px rgba(20, 20, 22, 0.25)",
+        "purpose": "Tactile lift for the 24px #FF6B35 calibration range slider thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Primary exponential deceleration curve for hero entrances, scroll reveals, tab transitions, accordions, and hover responses."
+      },
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.2, 0.9, 0.2, 1)",
+        "purpose": "Crisp spring-like snap curve for light-paper .toggle-btn thumb translation."
+      },
+      {
+        "name": "hero-enter",
+        "value": "620ms / 760ms (100ms delay)",
+        "purpose": "Authored heroEnter first-viewport entrance for .hero-copy and .hero-art."
+      },
+      {
+        "name": "walk-fade",
+        "value": "380ms",
+        "purpose": "Smooth vertical fade transition (walkFade) when switching walkthrough tabs."
+      },
+      {
+        "name": "scroll-reveal",
+        "value": "780ms opacity / 820ms transform (staggered via --d)",
+        "purpose": "Gesture-armed [data-reveal].reveal-pending to .is-shown choreography with directional left/right/scale variants."
+      },
+      {
+        "name": "scroll-parallax",
+        "value": "14px–18px vertical translate3d via rAF",
+        "purpose": "Gentle scroll-linked depth drift on seamless multiply-blended .editorial-art illustrations."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms !important + scroll-behavior: auto",
+        "purpose": "Complete @media (prefers-reduced-motion: reduce) fallback snapping transitions, revealing [data-reveal] immediately, and disabling JS parallax."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "960px"
+      },
+      {
+        "name": "container",
+        "value": "1120px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast Signal Action Vermilion pill CTA for primary module downloads on archival paper.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span class=\"ds-btn-inner\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>Download Module v4.5</span></span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1.5px solid transparent; background: var(--signal-btn, #CE4414); color: #FFFFFF; font-family: 'Golos Text', system-ui, sans-serif; font-size: 15.5px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px -12px rgba(20, 20, 22, 0.34); transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary .ds-btn-inner { display: inline-flex; align-items: center; gap: 9px; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--signal-btn-hover, #B5390E); } .ds-btn-primary:hover .ds-btn-inner { transform: translateY(-1px); } .ds-btn-primary:active .ds-btn-inner { transform: translateY(0.5px); } .ds-btn-primary:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Obsidian ink pill action used for the header Telegram CTA and App v2.0 beta testing entry.",
+      "html": "<button type=\"button\" class=\"ds-btn-ink\"><span class=\"ds-btn-inner\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 2 11 13\"/><path d=\"m22 2-7 20-4-9-9-4Z\"/></svg><span>App tests in Telegram</span></span></button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1.5px solid transparent; background: var(--ink, #141416); color: var(--paper, #F6F4EE); font-family: 'Golos Text', system-ui, sans-serif; font-size: 15.5px; font-weight: 600; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ink .ds-btn-inner { display: inline-flex; align-items: center; gap: 9px; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ink:hover { background: #2A2A30; } .ds-btn-ink:hover .ds-btn-inner { transform: translateY(-1px); } .ds-btn-ink:active .ds-btn-inner { transform: translateY(0.5px); } .ds-btn-ink:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Elevated archival pill button with warm hairline border for secondary GitHub and community links.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\"><span class=\"ds-btn-inner\"><span>Open on GitHub</span></span></button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1.5px solid var(--rule-strong, #C9C3B4); background: var(--paper-elev, #FCFBF8); color: var(--ink, #141416); font-family: 'Golos Text', system-ui, sans-serif; font-size: 15.5px; font-weight: 600; cursor: pointer; transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline .ds-btn-inner { display: inline-flex; align-items: center; gap: 9px; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { border-color: var(--ink, #141416); background: #FFFFFF; } .ds-btn-outline:hover .ds-btn-inner { transform: translateY(-1px); } .ds-btn-outline:active .ds-btn-inner { transform: translateY(0.5px); } .ds-btn-outline:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; }"
+    },
+    {
+      "name": "Mode Pill Selector",
+      "kind": "chip",
+      "refersTo": "mode-pill",
+      "description": "Unified pill selector driving sound feel presets, walkthrough tabs, and Dolby tone curves.",
+      "html": "<div class=\"ds-mode-group\" role=\"group\" aria-label=\"Sound modes\"><button type=\"button\" class=\"ds-mode-pill\" aria-pressed=\"false\">Factory defaults</button><button type=\"button\" class=\"ds-mode-pill\" aria-pressed=\"true\">With NLSound</button></div>",
+      "css": ".ds-mode-group { display: inline-flex; flex-wrap: wrap; gap: 8px; } .ds-mode-pill { border: 1.5px solid var(--rule-strong, #C9C3B4); background: var(--paper-elev, #FCFBF8); color: var(--ink-2, #4D4942); padding: 9px 18px; min-height: 42px; border-radius: 999px; font-family: 'Golos Text', system-ui, sans-serif; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-mode-pill:hover { border-color: var(--ink, #141416); color: var(--ink, #141416); } .ds-mode-pill[aria-pressed=\"true\"] { background: var(--ink, #141416); border-color: var(--ink, #141416); color: var(--paper, #F6F4EE); } .ds-mode-pill:active { transform: translateY(0.5px); } .ds-mode-pill:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; }"
+    },
+    {
+      "name": "Hairline Navigation & Language Bar",
+      "kind": "nav",
+      "refersTo": "button-ink",
+      "description": "Sticky warm archival header pairing the Swiss-grid NL monogram, Signal Orange underline links, and Golos Text RU/EN switcher.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#top\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 108 108\" aria-hidden=\"true\"><rect width=\"108\" height=\"108\" rx=\"24\" fill=\"#141416\"/><path fill=\"#F4F3EF\" d=\"M28,33 H35.5 L47.5,57.5 V33 H54.5 V75 H47 L35,50.5 V75 H28 Z\"/><path fill=\"#F4F3EF\" d=\"M61,33 H68.5 V67.5 H80.5 V75 H61 Z\"/><circle cx=\"75.5\" cy=\"38.5\" r=\"5.5\" fill=\"#FF6B35\"/></svg><span>NLSound</span></a><nav class=\"ds-nav\"><a href=\"#sound\" class=\"is-active\">What changes</a><a href=\"#evolution\">Module &amp; App</a><a href=\"#inside\">Inside</a></nav><div class=\"ds-lang\"><button type=\"button\" aria-pressed=\"true\">RU</button><button type=\"button\" aria-pressed=\"false\">EN</button></div></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 0 20px; background: rgba(246, 244, 238, 0.97); border-bottom: 1px solid var(--rule, #DFDBD0); font-family: 'Golos Text', system-ui, sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink, #141416); font-family: 'Onest', system-ui, sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.025em; } .ds-nav { display: flex; align-items: center; gap: 24px; } .ds-nav a { color: var(--ink-2, #4D4942); text-decoration: none; font-size: 15.5px; font-weight: 500; padding: 6px 0; position: relative; transition: color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--signal, #FF6B35); transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav a:hover, .ds-nav a.is-active { color: var(--ink, #141416); } .ds-nav a:hover::after, .ds-nav a.is-active::after { transform: scaleX(1); } .ds-nav a:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; border-radius: 4px; } .ds-lang { display: inline-flex; background: var(--paper-sunk, #ECE9E0); border: 1px solid var(--rule, #DFDBD0); border-radius: 999px; padding: 3px; gap: 2px; } .ds-lang button { border: 0; background: transparent; padding: 5px 11px; min-height: 32px; border-radius: 999px; font-family: 'Golos Text', system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--ink-2, #4D4942); cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-lang button[aria-pressed=\"true\"] { background: var(--ink, #141416); color: var(--paper, #F6F4EE); } .ds-lang button:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 2px; }"
+    },
+    {
+      "name": "Interactive Sound Feel Strip",
+      "kind": "custom",
+      "refersTo": "feel-panel",
+      "description": "Signature unnested hairline strip comparing factory Android bass/dynamics against NLSound in plain language.",
+      "html": "<div class=\"ds-feel\"><div class=\"ds-feel-cap\"><span class=\"ds-feel-dot\"></span><span>Full bass, lively peaks, and smooth volume</span></div><svg class=\"ds-feel-svg\" viewBox=\"0 0 420 92\" fill=\"none\" aria-hidden=\"true\"><line x1=\"0\" y1=\"46\" x2=\"420\" y2=\"46\" stroke=\"#D1CCC0\" stroke-dasharray=\"4 4\"/><path d=\"M 0 80 C 28 80, 56 75, 86 56 C 118 42, 210 44, 420 52\" stroke=\"#A39E93\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/><path d=\"M 0 32 C 36 26, 94 24, 180 28 C 270 22, 345 24, 420 26\" stroke=\"#141416\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"28\" r=\"6\" fill=\"#FF6B35\" stroke=\"#F6F4EE\" stroke-width=\"2.5\"/></svg><div class=\"ds-feel-axis\"><span>Deep bass</span><span>Voice &amp; instruments</span><span>High detail</span></div></div>",
+      "css": ".ds-feel { background: var(--paper, #F6F4EE); border-top: 1px solid var(--rule-strong, #C9C3B4); border-bottom: 1px solid var(--rule-strong, #C9C3B4); padding: 20px 0; font-family: 'Golos Text', system-ui, sans-serif; color: var(--ink, #141416); } .ds-feel-cap { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 12px; } .ds-feel-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--signal, #FF6B35); } .ds-feel-svg { display: block; width: 100%; height: auto; } .ds-feel-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3, #68635A); margin-top: 6px; }"
+    },
+    {
+      "name": "Light-Paper Toggle Switch Row",
+      "kind": "input",
+      "refersTo": "toggle-btn",
+      "description": "Clean hairline-separated audio switch row on elevated paper using Signal Action Vermilion when active.",
+      "html": "<div class=\"ds-switch-row\"><div><b>Deep bass in headphones</b><small>Removes the factory low-frequency cutoff</small></div><button type=\"button\" class=\"ds-toggle-btn\" role=\"switch\" aria-checked=\"true\" aria-label=\"Deep bass in headphones\"></button></div>",
+      "css": ".ds-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 0; border-top: 1px solid var(--rule, #DFDBD0); border-bottom: 1px solid var(--rule, #DFDBD0); background: var(--paper-elev, #FCFBF8); font-family: 'Golos Text', system-ui, sans-serif; } .ds-switch-row b { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink, #141416); } .ds-switch-row small { display: block; font-size: 14px; color: var(--ink-2, #4D4942); margin-top: 2px; } .ds-toggle-btn { width: 50px; height: 30px; border-radius: 99px; border: 1.5px solid var(--rule-strong, #C9C3B4); background: var(--paper-sunk, #ECE9E0); position: relative; cursor: pointer; flex-shrink: 0; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-toggle-btn::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: var(--ink-2, #4D4942); transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-toggle-btn[aria-checked=\"true\"] { background: var(--signal-btn, #CE4414); border-color: var(--signal-btn, #CE4414); } .ds-toggle-btn[aria-checked=\"true\"]::after { transform: translateX(20px); background: #FFFFFF; } .ds-toggle-btn:hover { filter: brightness(0.96); } .ds-toggle-btn:active::after { transform: translateX(20px) scale(0.94); } .ds-toggle-btn:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; }"
+    },
+    {
+      "name": "Collapsible Technical Details",
+      "kind": "card",
+      "refersTo": "tech-details",
+      "description": "Progressive disclosure block keeping low-level audio engineering specs available on demand without cluttering everyday reading.",
+      "html": "<details class=\"ds-tech\" open><summary><span>Technical details for power users</span><span class=\"ds-tech-icon\" aria-hidden=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg></span></summary><div class=\"ds-tech-body\"><div><strong>Signal path changes</strong><p>4 Hz headphone HPF, DRC bypass, 30/50/100 volume steps, DIRECT_PCM, and ALSA tinymix registers.</p></div></div></details>",
+      "css": ".ds-tech { border-top: 1px solid var(--rule-strong, #C9C3B4); border-bottom: 1px solid var(--rule-strong, #C9C3B4); background: var(--paper, #F6F4EE); font-family: 'Golos Text', system-ui, sans-serif; color: var(--ink, #141416); } .ds-tech summary { list-style: none; padding: 20px 0; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: 'Onest', system-ui, sans-serif; font-size: 17px; font-weight: 700; } .ds-tech summary::-webkit-details-marker { display: none; } .ds-tech summary:focus-visible { outline: 2.5px solid var(--signal-btn, #CE4414); outline-offset: 3px; border-radius: 6px; } .ds-tech-icon { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule-strong, #C9C3B4); display: grid; place-items: center; flex-shrink: 0; transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tech[open] .ds-tech-icon { transform: rotate(45deg); background: var(--ink, #141416); border-color: var(--ink, #141416); color: var(--paper, #F6F4EE); } .ds-tech-body { padding-bottom: 20px; font-size: 14.5px; line-height: 1.58; color: var(--ink-2, #4D4942); } .ds-tech-body strong { display: block; color: var(--ink, #141416); margin-bottom: 4px; } .ds-tech-body p { margin: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Archival Acoustic Specimen",
+    "overview": "NLSound's visual world fuses the discipline of an interactive type specimen sheet (`variable-font-specimen`, `seed:28a68f7305fd09a1`) with warm, human editorial storytelling. Refusing dark-neon \"cyber audio\" templates, cramped dark bento phone mockups, and dense jargon walls, the landing page lives on warm archival studio paper divided by crisp 1px hairlines. Seamless editorial illustrations dissolve directly into the page ground, while plain everyday Russian and English copy explains what actually changes for the listener—keeping deeper engineering specs tucked neatly inside an optional expandable disclosure.\n\nEvery interactive control stays tactile and physically grounded in the same light archival palette: an unnested Stock-to-NLSound sound feel curve paired with a live variable display weight axis (`Onest`), clean light-paper toggles and tone presets for the upcoming NLSound App v2.0 walkthrough, and a single full-bleed obsidian closing CTA band (`#141416`) that bookends the page without visual noise.",
+    "keyCharacteristics": [
+      "Warm archival studio paper (`#F6F4EE`) alternating with recessed linen (`#ECE9E0`) and elevated cream-white sheets (`#FCFBF8`), separated by 1px hairline rules (`#DFDBD0`, `#C9C3B4`) and a single obsidian closing band (`#141416`).",
+      "Split-role Signal Orange: luminous `#FF6B35` reserved for brand marks, scroll bar, graph pins, and active volume notches; deeper `#CE4414` / `#BC3C10` engineered for WCAG AA button fills, active switches, and readable links on paper.",
+      "Seamless multiply-blended editorial illustrations (`docs/img/hero-sound.jpg`, `docs/img/story-evolution.jpg`, `docs/img/story-safe.jpg`) integrated via `mix-blend-mode: multiply` and `filter: brightness(1.055) contrast(1.06)` so artwork melts edge-free into any paper tone.",
+      "Plain-language-first hierarchy pairing `Onest` variable display (`wght` 560–800) with calm `Golos Text` body/UI controls and optional tabular `JetBrains Mono` utilities, placing low-level audio terminology inside a collapsible `<details>` block (`.tech-details`).",
+      "Gesture-armed scroll choreography (`[data-reveal].reveal-pending` → `.is-shown`) plus gentle scroll parallax (`[data-parallax]`), always painting visible on initial static render and respecting `@media (prefers-reduced-motion: reduce)`."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Split Rule",
+        "body": "Never set white text or light-paper links in raw `#FF6B35` (`--signal`). Keep `#FF6B35` strictly for geometric marks, dots, slider thumbs, and 2–3px indicator strokes, and route every filled primary button or active switch to `#CE4414` (`--signal-btn`) and every accent link or display span on paper to `#BC3C10` (`--signal-ink`) so contrast never dips below WCAG AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seamless Paper-Blend Rule",
+        "body": "Never frame editorial raster illustrations inside bordered boxes or shadow cards. Render every `.editorial-art` `<figure>` with `mix-blend-mode: multiply` and `img { filter: brightness(1.055) contrast(1.06); }` so the warm paper perimeter dissolves invisibly into `--paper`, `--paper-sunk`, and `--paper-elev`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Human-Copy First Rule",
+        "body": "Keep all primary navigation, pills, status badges, comparison rows, and interactive switch labels in everyday `Golos Text` without monospace ornamentation or unprompted jargon; place deep hardware/system specifications cleanly inside the expandable `.tech-details` disclosure.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Before Shadow Rule",
+        "body": "Never add drop shadows to editorial cards (`.choice-sheet`, `.walk-panel`), tables, illustrations, or buttons on dark bands. Establish hierarchy through tonal paper steps (`--paper` ↔ `--paper-sunk` ↔ `--paper-elev`) and `1px solid var(--rule)` / `--rule-strong` borders; reserve shadows exclusively for light-surface `.btn-primary` and the `.axis-slider` thumb.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the warm archival studio paper ground (`#F6F4EE`) with recessed linen (`#ECE9E0`), elevated sheets (`#FCFBF8`), and 1px hairline dividers (`#DFDBD0`, `#C9C3B4`) across all editorial sections.",
+      "Do integrate editorial raster illustrations exclusively via `.editorial-art` (`mix-blend-mode: multiply` + `img { filter: brightness(1.055) contrast(1.06); }`) so artwork blends seamlessly into paper with zero box borders.",
+      "Do use `--signal-btn` (`#CE4414`) for primary button fills and active `.toggle-btn` switches, `--signal-ink` (`#BC3C10`) for accent text/links on paper, and reserve `--signal` (`#FF6B35`) strictly for marks, graph pins, slider thumbs, and active indicators.",
+      "Do write primary copy, switches, status pills, and comparison rows in clear everyday `Golos Text`, keeping deep audio/Linux engineering terms inside the collapsible `.tech-details` `<details>` disclosure.",
+      "Do render all content visible on initial static load, arm scroll reveals only on real user gesture (`[data-reveal].reveal-pending` → `.is-shown`), keep parallax GPU-composited (`translate3d`), and honor `@media (prefers-reduced-motion: reduce)`.",
+      "Do stay honest about open-source positioning and App v2.0 telemetry (transparent and toggleable in settings—never claim \"zero telemetry\" or fabricate lab metrics)."
+    ],
+    "donts": [
+      "Don't reintroduce dark CSS bento phone mockups, `--app-*` dark theme palettes, dark-neon gradients, or generic SaaS icon-box grids onto the archival paper canvas.",
+      "Don't apply raw `#FF6B35` (`--signal`) as text on `#F6F4EE` / `#FCFBF8` paper or as a button background behind white text (fails WCAG AA contrast).",
+      "Don't add drop shadows (`box-shadow`) to `.choice-sheet` cards, `.walk-panel` containers, `.editorial-art` figures, or primary buttons inside `.closing-cta`.",
+      "Don't use `JetBrains Mono` decoratively on navigation, language toggles, release chips, or everyday switch labels.",
+      "Don't load external font CDNs when local self-hosted `Onest`, `Golos Text`, and `JetBrains Mono` WOFF2 subsets already ship in `docs/fonts/`.",
+      "Don't hide below-the-fold sections at `opacity: 0` before user interaction or break `overflow-x: clip` mobile ergonomics at `<=640px`."
+    ]
+  }
+}
